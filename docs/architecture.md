@@ -1,6 +1,6 @@
 # ShelfMind AI — System Architecture
 
-> **Stage:** Initial Foundation (v0.1.0)
+> **Stage:** Foundation Prototype (v0.1.0)  
 > **Updated:** November 2026
 
 ---
@@ -12,9 +12,11 @@ ShelfMind AI is designed as a multi-tier SaaS platform that ingests retail sales
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                    Browser / Client                      │
-│            Next.js App Router (port 3000)               │
+│         Next.js App Router SPA (port 3000)              │
 └──────────────────────┬──────────────────────────────────┘
                        │  HTTPS / REST (JSON)
+                       │  (requires NEXT_PUBLIC_API_URL in .env.local;
+                       │   omit for demo/deploy-without-backend mode)
 ┌──────────────────────▼──────────────────────────────────┐
 │               FastAPI Backend (port 8000)                │
 │   ┌──────────┐  ┌────────────┐  ┌──────────────────┐   │
@@ -35,38 +37,64 @@ ShelfMind AI is designed as a multi-tier SaaS platform that ingests retail sales
 
 ### Frontend — `frontend/`
 
-| Technology | Purpose |
-|------------|---------|
-| Next.js 15 (App Router) | File-based routing, React Server Components |
-| TypeScript | Type safety across all components |
-| Tailwind CSS | Utility-first styling, responsive design |
-| ESLint | Static analysis and code quality |
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| Next.js (App Router) | 15.x | File-based routing, React Server Components |
+| TypeScript | 5.x | Type safety across all components |
+| Tailwind CSS | 3.x | Utility-first styling, responsive design |
+| ESLint | 9.x | Static analysis and code quality |
 
-**Current pages:**
-- `/` — Dashboard overview with KPI placeholders
-- `/analytics` — Sales analytics section (placeholder)
-- `/forecasting` — Demand forecasting section (placeholder)
-- `/inventory` — Inventory health section (placeholder)
-- `/transfers` — Stock transfers section (placeholder)
+**Routing:**  
+The dashboard is a **single-page application under `/`**. All five sections (Overview, Analytics, Forecasting, Inventory, Transfers) are rendered by tab-state in `app/page.tsx` — no separate URL route segments exist for each section.
+
+**Current pages / routes:**
+- `/` — Full dashboard SPA (tab-switched via `useState<TabKey>`)
+
+**Key source files:**
+| File | Purpose |
+|------|---------|
+| `app/page.tsx` | Root dashboard; holds `currentTab` and `isMobileOpen` state |
+| `app/layout.tsx` | HTML shell, font loading, global metadata |
+| `components/Header.tsx` | Sticky header; environment-aware backend status (demo/checking/connected/offline) |
+| `components/Sidebar.tsx` | Navigation rail; tab selection; mobile drawer |
+| `components/SalesAnalyticsSection.tsx` | Sales chart with per-window deterministic synthetic data |
+| `components/DemandForecastingSection.tsx` | Forecast envelope illustration; model candidates labelled as planned |
+| `components/InventoryHealthSection.tsx` | Inventory health metrics (synthetic) |
+| `components/StockTransfersSection.tsx` | Lateral transfer queue (3 of 6 sample rows shown) |
+| `lib/api.ts` | `getApiBaseUrl()` — reads `NEXT_PUBLIC_API_URL`; returns null in demo mode |
+| `lib/syntheticData.ts` | Deterministic SVG chart data per time window (no Math.random) |
 
 ### Backend — `backend/`
 
-| Technology | Purpose |
-|------------|---------|
-| Python 3.12 | Runtime |
-| FastAPI 0.115 | Async REST API framework |
-| Uvicorn | ASGI server with hot-reload |
-| Pydantic v2 | Request/response validation |
-| Pytest 8 | Automated testing |
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| Python | 3.12 | Runtime |
+| FastAPI | 0.115.x | Async REST API framework |
+| Uvicorn | latest | ASGI server with hot-reload |
+| Pydantic | v2 | Request/response validation |
+| Pytest | 8.x | Automated testing |
 
 **Current endpoints:**
 - `GET /health` → `{"status":"ok","project":"ShelfMind AI"}`
 
 ---
 
-## 3. Future Integration Points
+## 3. Demo Mode & Backend Connectivity
 
-### 3.1 Data Ingestion Layer (Planned)
+The frontend reads `process.env.NEXT_PUBLIC_API_URL` at build time:
+
+```
+NEXT_PUBLIC_API_URL set  → fetch ${API_URL}/health on mount; show live/offline status
+NEXT_PUBLIC_API_URL unset → "demo" state; no fetch attempted; shows "Demo mode" pill
+```
+
+This prevents the deployed frontend from ever attempting to reach `localhost:8000` on a visitor's machine. Configure via `frontend/.env.local` (git-ignored) for local development.
+
+---
+
+## 4. Future Integration Points
+
+### 4.1 Data Ingestion Layer (Planned)
 
 ```
 POS Systems → ETL Pipeline → PostgreSQL (normalized) → Feature Store
@@ -76,13 +104,13 @@ POS Systems → ETL Pipeline → PostgreSQL (normalized) → Feature Store
 - Scheduled via Celery + Redis or Apache Airflow
 - Schema: `products`, `stores`, `sales_transactions`, `inventory_snapshots`
 
-### 3.2 ML Forecasting Service (Planned)
+### 4.2 ML Forecasting Service (Planned)
 
 ```
 Feature Store → Model Training → Model Registry → Inference API
 ```
 
-**Candidate models:**
+**Candidate models (not trained or deployed):**
 | Model | Use Case |
 |-------|---------|
 | Facebook Prophet | Seasonality-aware univariate forecasting |
@@ -90,9 +118,9 @@ Feature Store → Model Training → Model Registry → Inference API
 | LSTM (PyTorch) | Long-horizon sequence learning |
 | Ensemble | Weighted blend based on SKU-level MAPE |
 
-**Output:** 7-day and 30-day demand forecasts per (store, SKU) pair with confidence intervals.
+**Output (planned):** 7-day and 30-day demand forecasts per (store, SKU) pair with P10–P90 prediction intervals.
 
-### 3.3 Inventory Optimization Engine (Planned)
+### 4.3 Inventory Optimization Engine (Planned)
 
 Inputs: demand forecast + lead times + holding costs + stockout costs
 
@@ -102,13 +130,13 @@ Outputs:
 - Safety stock recommendation
 - Transfer suggestions (overstock → understock stores)
 
-### 3.4 Authentication & Multi-Tenancy (Planned)
+### 4.4 Authentication & Multi-Tenancy (Planned)
 
 - JWT-based auth (FastAPI + python-jose)
 - Role-based access: `admin`, `store_manager`, `analyst`
 - Tenant isolation at the database schema level
 
-### 3.5 Infrastructure (Planned)
+### 4.5 Infrastructure (Planned)
 
 ```
 GitHub Actions CI → Docker images → Cloud Run / ECS
@@ -119,7 +147,7 @@ GitHub Actions CI → Docker images → Cloud Run / ECS
 
 ---
 
-## 4. Data Flow Diagram (Planned)
+## 5. Data Flow Diagram (Planned)
 
 ```
 Sales Data
@@ -143,7 +171,7 @@ Sales Data
 
 ---
 
-## 5. Non-Goals (Initial Phase)
+## 6. Non-Goals (Initial Phase)
 
 - Real-time streaming (Kafka) — post-MVP
 - Mobile native apps — web-responsive only
@@ -152,7 +180,7 @@ Sales Data
 
 ---
 
-## 6. ADRs (Architecture Decision Records)
+## 7. ADRs (Architecture Decision Records)
 
 | # | Decision | Rationale |
 |---|----------|-----------|
@@ -161,3 +189,5 @@ Sales Data
 | ADR-003 | Next.js App Router | RSC reduce client bundle; layouts match SaaS shell pattern |
 | ADR-004 | Tailwind CSS | No runtime CSS-in-JS overhead; consistent design tokens |
 | ADR-005 | Pytest over unittest | Superior fixture system, async support, cleaner assertions |
+| ADR-006 | Demo mode via env var | Prevents localhost fetch on deployed frontend; no hardcoded URLs |
+| ADR-007 | Deterministic synthetic data | Honest demo controls; no Math.random(); stable SSR hydration |

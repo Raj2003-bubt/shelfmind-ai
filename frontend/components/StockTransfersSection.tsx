@@ -47,7 +47,7 @@ export function StockTransfersSection() {
             6 Routes
           </div>
           <p className="text-[11px] text-slate-500 mt-1">
-            4 origin stores &bull; 3 target stores
+            4 origin stores &bull; 3 target stores (3 sample rows shown below)
           </p>
         </div>
 
@@ -85,7 +85,8 @@ export function StockTransfersSection() {
               Active Transfer Recommendation Queue
             </h3>
             <p className="text-xs text-slate-400">
-              Computed by lateral stock rebalancing heuristics (Simulated UI demo)
+              Showing 3 of 6 simulated routes — computed by lateral stock
+              rebalancing heuristics (non-operational demo)
             </p>
           </div>
           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">

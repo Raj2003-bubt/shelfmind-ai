@@ -46,7 +46,7 @@ const navItems: NavItem[] = [
   {
     key: "forecasting",
     label: "Demand Forecasting",
-    badge: "ML Ready",
+    badge: "Prototype",
     icon: ForecastIcon,
   },
   {

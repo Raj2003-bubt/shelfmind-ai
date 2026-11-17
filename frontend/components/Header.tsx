@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { MenuIcon, RefreshIcon, ServerIcon } from "./Icons";
 import { TabKey } from "./Sidebar";
+import { getApiBaseUrl } from "../lib/api";
 
 interface HeaderProps {
   currentTab: TabKey;
@@ -12,39 +13,58 @@ interface HeaderProps {
 const tabTitles: Record<TabKey, { title: string; subtitle: string }> = {
   overview: {
     title: "Executive Overview",
-    subtitle: "High-level inventory health, stockout risk distribution, and platform telemetry",
+    subtitle:
+      "High-level inventory health, stockout risk distribution, and platform telemetry",
   },
   analytics: {
     title: "Sales & Velocity Analytics",
-    subtitle: "Historical SKU throughput, categorical trends, and demand variance benchmarks",
+    subtitle:
+      "Historical SKU throughput, categorical trends, and demand variance benchmarks",
   },
   forecasting: {
     title: "Demand Forecasting Engine",
-    subtitle: "Multi-horizon time-series projections, confidence bounds, and ML pipeline queue",
+    subtitle:
+      "Multi-horizon time-series projections, prediction intervals, and ML pipeline specification",
   },
   inventory: {
     title: "Inventory Health & Safety Stock",
-    subtitle: "Days of Inventory on Hand (DOI), reorder triggers, and stockout probability matrix",
+    subtitle:
+      "Days of Inventory on Hand (DOI), reorder triggers, and stockout probability matrix",
   },
   transfers: {
     title: "Inter-Store Stock Transfers",
-    subtitle: "Network rebalancing recommendations, transfer urgency, and freight routing optimizer",
+    subtitle:
+      "Network rebalancing recommendations, transfer urgency, and freight routing optimizer",
   },
 };
 
+/**
+ * Backend connection status.
+ * - "demo"      → No NEXT_PUBLIC_API_URL configured; never attempt a fetch.
+ * - "checking"  → Fetch in progress.
+ * - "connected" → Health endpoint responded 200 OK.
+ * - "offline"   → Fetch failed or non-200 response.
+ */
+type BackendStatus = "demo" | "checking" | "connected" | "offline";
+
 export function Header({ currentTab, onOpenMobile }: HeaderProps) {
-  const [backendStatus, setBackendStatus] = useState<
-    "checking" | "connected" | "offline"
-  >("checking");
+  const apiBase = getApiBaseUrl();
+
+  const [backendStatus, setBackendStatus] = useState<BackendStatus>(
+    apiBase === null ? "demo" : "checking"
+  );
   const [backendProject, setBackendProject] = useState<string>("");
-  const [selectedStore, setSelectedStore] = useState("all");
 
   const queryBackend = useCallback(async () => {
+    if (apiBase === null) {
+      setBackendStatus("demo");
+      return;
+    }
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2500);
 
-      const res = await fetch("http://localhost:8000/health", {
+      const res = await fetch(`${apiBase}/health`, {
         signal: controller.signal,
         headers: { Accept: "application/json" },
       });
@@ -60,19 +80,24 @@ export function Header({ currentTab, onOpenMobile }: HeaderProps) {
     } catch {
       setBackendStatus("offline");
     }
-  }, []);
+  }, [apiBase]);
 
   const handleManualRefresh = () => {
+    if (apiBase === null) return; // no-op in demo mode
     setBackendStatus("checking");
     queryBackend();
   };
 
   useEffect(() => {
+    // If no backend URL is configured, the initial state is already "demo" — skip fetch.
+    if (apiBase === null) return;
+
     let active = true;
 
-    fetch("http://localhost:8000/health", {
-      headers: { Accept: "application/json" },
-    })
+    // Fetch inline using promise chains (not calling the useCallback) so the
+    // react-hooks/set-state-in-effect rule is satisfied — setState is called
+    // inside the .then() callback, not synchronously in the effect body.
+    fetch(`${apiBase}/health`, { headers: { Accept: "application/json" } })
       .then((res) => {
         if (!active) return;
         if (res.ok) {
@@ -83,59 +108,62 @@ export function Header({ currentTab, onOpenMobile }: HeaderProps) {
             }
           });
         } else {
-          setBackendStatus("offline");
+          if (active) setBackendStatus("offline");
         }
       })
       .catch(() => {
-        if (active) {
-          setBackendStatus("offline");
-        }
+        if (active) setBackendStatus("offline");
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [apiBase]);
 
   const meta = tabTitles[currentTab];
 
   return (
     <header className="sticky top-0 z-30 flex flex-col border-b border-slate-800 bg-slate-900/90 backdrop-blur-md">
-      <div className="flex items-center justify-between h-18 px-4 sm:px-6">
+      <div className="flex items-center justify-between min-h-[4rem] px-4 sm:px-6 py-2 gap-3">
         {/* Left: Mobile trigger & Section Title */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onOpenMobile}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 lg:hidden"
+            className="flex-shrink-0 p-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             aria-label="Open navigation menu"
           >
             <MenuIcon className="w-5 h-5" />
           </button>
-          <div>
-            <h1 className="text-base sm:text-lg font-bold text-slate-100 tracking-tight">
+          <div className="min-w-0">
+            <h1 className="text-base font-bold text-slate-100 tracking-tight truncate">
               {meta.title}
             </h1>
-            <p className="text-xs text-slate-400 hidden sm:block">
+            {/* Subtitle hidden on small/medium screens to prevent overlap */}
+            <p className="text-xs text-slate-400 hidden xl:block truncate max-w-sm 2xl:max-w-lg">
               {meta.subtitle}
             </p>
           </div>
         </div>
 
-        {/* Right: Store Selector, Backend Status, Environment Badge */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Store Selector (Demo) */}
-          <div className="hidden md:flex items-center">
+        {/* Right: Store Selector (planned), Backend Status, Environment Badge, Avatar */}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {/* Store Selector — clearly labelled as planned/non-functional */}
+          <div
+            className="hidden lg:flex items-center gap-1.5"
+            title="Store-level filtering will be enabled when live POS data is integrated"
+          >
             <label htmlFor="store-select" className="sr-only">
-              Filter by Store
+              Filter by Store (planned feature — no data filtering in prototype)
             </label>
             <select
               id="store-select"
-              value={selectedStore}
-              onChange={(e) => setSelectedStore(e.target.value)}
-              className="bg-slate-800/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium"
+              defaultValue="all"
+              disabled
+              aria-disabled="true"
+              className="bg-slate-800/60 border border-slate-700/60 rounded-lg px-2.5 py-1.5 text-xs text-slate-500 font-medium cursor-not-allowed opacity-70"
             >
-              <option value="all">All Stores (Network View)</option>
+              <option value="all">All Stores — Filter Planned</option>
               <option value="store-101">Store #101 — Flagship Downtown</option>
               <option value="store-102">Store #102 — Westside Center</option>
               <option value="store-103">Store #103 — Airport Plaza</option>
@@ -147,39 +175,64 @@ export function Header({ currentTab, onOpenMobile }: HeaderProps) {
           <button
             type="button"
             onClick={handleManualRefresh}
-            title={`Click to re-ping FastAPI backend at http://localhost:8000/health (Current: ${backendStatus})`}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-slate-800/80 hover:bg-slate-800 border-slate-700/70"
+            disabled={backendStatus === "demo"}
+            aria-label={
+              backendStatus === "demo"
+                ? "Demo mode — no backend configured"
+                : `Backend status: ${backendStatus}. Click to re-check.`
+            }
+            title={
+              backendStatus === "demo"
+                ? "No backend URL configured. Set NEXT_PUBLIC_API_URL in .env.local for local development."
+                : `Click to re-ping backend at ${apiBase}/health (current: ${backendStatus})`
+            }
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors bg-slate-800/80 border-slate-700/70 ${
+              backendStatus === "demo"
+                ? "cursor-default opacity-75"
+                : "hover:bg-slate-800 cursor-pointer"
+            }`}
           >
-            <ServerIcon className="w-3.5 h-3.5 text-slate-400" />
-            <span className="hidden sm:inline text-slate-400">Backend:</span>
+            <ServerIcon className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+            <span className="hidden sm:inline text-slate-400">API:</span>
+
+            {backendStatus === "demo" && (
+              <span className="inline-flex items-center gap-1 text-slate-500 font-semibold whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-slate-600" />
+                Demo mode
+              </span>
+            )}
             {backendStatus === "checking" && (
-              <span className="inline-flex items-center gap-1 text-slate-400">
+              <span className="inline-flex items-center gap-1 text-slate-400 whitespace-nowrap">
                 <RefreshIcon className="w-3 h-3 animate-spin" />
-                Pinging...
+                Pinging…
               </span>
             )}
             {backendStatus === "connected" && (
-              <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
+              <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                Live {backendProject ? `(${backendProject})` : ""}
+                Live{backendProject ? ` (${backendProject})` : ""}
               </span>
             )}
             {backendStatus === "offline" && (
-              <span className="inline-flex items-center gap-1 text-amber-400 font-semibold">
+              <span className="inline-flex items-center gap-1 text-amber-400 font-semibold whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                Standby (Port 8000)
+                Standby
               </span>
             )}
           </button>
 
-          {/* Non-operational Pill */}
-          <div className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20">
-            <span>DEMO ENVIRONMENT</span>
+          {/* Demo Environment Badge — visible from 1024px+ */}
+          <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20 whitespace-nowrap">
+            DEMO ENV
           </div>
 
           {/* User Profile Avatar Mockup */}
           <div className="flex items-center gap-2 pl-1 sm:pl-2 border-l border-slate-800">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-sky-500 flex items-center justify-center text-xs font-bold text-white shadow-sm ring-1 ring-slate-700">
+            <div
+              className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-sky-500 flex items-center justify-center text-xs font-bold text-white shadow-sm ring-1 ring-slate-700"
+              aria-label="User avatar placeholder"
+              role="img"
+            >
               IP
             </div>
           </div>
