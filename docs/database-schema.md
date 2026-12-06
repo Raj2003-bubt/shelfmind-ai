@@ -3,7 +3,8 @@
 > **Engine:** PostgreSQL 17 (development and production target). The same models also run on
 > SQLite, which the test suite can use when no PostgreSQL test database is configured.
 > **ORM / migrations:** SQLAlchemy 2.0 models in `backend/app/models/`, Alembic migrations in
-> `backend/migrations/`. Current head: `59c837e21ed6` (forecast tables), after `b7b4640876dc` (initial schema).
+> `backend/migrations/`. Current head: `dad821118125` (inventory plans), after `59c837e21ed6` (forecast tables) and
+> `b7b4640876dc` (initial schema).
 
 ## Entity overview
 
@@ -139,6 +140,23 @@ Backtest accuracy of every evaluated model for a series: `n_points`, error sums 
 `forecast_date`, `forecast` (expected units), `lower`, `upper` (80 % empirical interval; null when the
 series had too few backtest residuals). Unique `(series_id, forecast_date)`.
 
+### `inventory_plans`
+One row per replenishment plan (`POST /api/v1/inventory/plans`). `forecast_run_id` (deleted with the
+run, `CASCADE`), `params` (JSON: service levels, review period, excess days, default lead time, ABC
+window), `as_of` (last day of sales history), `snapshot_date_min/max`, `data_source` (sales behind the
+forecast), `inventory_data_source` (snapshots used), and results: `item_count`, `status_counts` (JSON),
+`inventory_value`, `recommended_order_units`, `recommended_order_value`, `excess_value`, `message`.
+
+### `inventory_plan_items`
+One row per store × SKU in a plan (unique `(plan_id, store_id, product_id)`, deleted with the plan).
+`forecast_series_id` (`SET NULL` if the series is deleted), `status` (indexed), `flags` (JSON),
+`abc_class`, `service_level`, `z`; inputs `lead_time_days`, `lead_time_std_days`,
+`review_period_days`, `avg_daily_forecast`, `error_std`, `snapshot_date`, `snapshot_on_hand`,
+`sales_since_snapshot`, `on_hand` (estimated at the plan date), `on_order`, `unit_cost`; results
+`demand_lead_time`, `demand_protection`, `safety_stock_lead_time`, `safety_stock`, `reorder_point`,
+`order_up_to`, `inventory_position`, `days_of_cover`, `recommended_order_qty`,
+`recommended_order_value`, `excess_units`, `excess_value`, `inventory_value`.
+
 ## Migrations
 
 ```powershell
@@ -155,5 +173,5 @@ models, and downgrades back to empty.
 
 ## Planned tables (not yet implemented)
 
-`users`, `roles` (Phase 9), `purchase_orders`, `stock_movements`, `stock_transfers` (Phases 5–6),
+`users`, `roles` (Phase 9), `purchase_orders`, `stock_movements`, `stock_transfers` (Phase 6 and later),
 `audit_logs` (Phase 9).

@@ -152,7 +152,31 @@ or more than 5,000 series. Run endpoints return **404** for an unknown run and *
 not complete. Every run records whether its training data was synthetic (`data_source`) and adds a note
 when it was.
 
+## Inventory optimisation — `/api/v1/inventory`
+
+Formulas, statuses and flags: [inventory-methodology.md](inventory-methodology.md).
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/plans` | Build a replenishment plan from a completed forecast run and the latest inventory snapshots (≈ 1 s for 128 items). Returns **201** with the plan detail |
+| GET | `/plans` | Plan history, newest first. Query: `limit` (≤ 200), `offset` |
+| GET | `/plans/{id}` | Plan detail: parameters, data provenance, status counts, totals, summaries `by_store` and `by_abc`, notes |
+| GET | `/plans/{id}/items` | Recommendation per store × SKU. Query: `status` (repeatable), `store`, `abc` (`A`/`B`/`C`), `search` (SKU or name), `sort` = `urgency`/`order_value`/`excess_value`/`days_of_cover`/`sku`, `limit` (≤ 500), `offset` |
+| GET | `/plans/{id}/items/{item_id}` | One item with every input (forecast, σ, lead time, snapshot, sales since snapshot) and result (safety stock, reorder point, order-up-to level, order quantity and value, days of cover, excess) |
+
+`POST /plans` body (all optional):
+
+```json
+{"forecast_run_id": null, "service_levels": {"A": 0.98, "B": 0.95, "C": 0.90},
+ "review_period_days": 7, "excess_days": 30, "default_lead_time_days": 7, "abc_window_days": 90}
+```
+
+`forecast_run_id` defaults to the latest completed run. Service levels 0.5–0.999; `review_period_days`
+1–28; `excess_days` 7–365; `default_lead_time_days` 0–180; `abc_window_days` 28–365.
+**404** unknown forecast run or plan; **409** forecast run not completed; **422** no completed forecast
+run exists, or invalid parameters. Item statuses: `stockout`, `below_reorder_point`, `order_due`,
+`healthy`, `overstock`, `no_demand`, `no_snapshot`.
+
 ## Planned endpoints (not implemented)
 
-`/api/v1/inventory/*` optimisation
-(Phase 5), `/api/v1/transfers/*` (Phase 6), `/api/v1/auth/*` (Phase 9), `/api/v1/reports/*`.
+`/api/v1/transfers/*` (Phase 6), `/api/v1/auth/*` (Phase 9), `/api/v1/reports/*`.

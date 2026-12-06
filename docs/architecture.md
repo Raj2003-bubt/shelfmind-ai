@@ -1,6 +1,6 @@
 # ShelfMind AI — System Architecture
 
-> **Stage:** v0.4.0 — Phase 4 (demand forecasting API)  
+> **Stage:** v0.5.0 — Phase 5 (inventory optimisation API)  
 > **Updated:** December 2026
 
 ---
@@ -141,15 +141,19 @@ sales_records → dense store×SKU×day matrix → rolling-origin backtests (all
 - Synchronous runs (≈ 9 s for 128 series); accuracy measured on synthetic data only.
 - Planned: promotion/price/holiday inputs, stockout-corrected demand, background jobs, model monitoring.
 
-### 4.3 Inventory Optimization Engine (Planned)
+### 4.3 Inventory Optimization (Implemented — Phase 5)
 
-Inputs: demand forecast + lead times + holding costs + stockout costs
+```
+forecast run (points + selected-model RMSE) + supplier lead times + latest inventory snapshots
+   + ABC class (90-day revenue) → periodic-review (R, S) policy per store × SKU
+   → inventory_plans / inventory_plan_items
+```
 
-Outputs:
-- Reorder point (ROP) per SKU
-- Economic Order Quantity (EOQ)
-- Safety stock recommendation
-- Transfer suggestions (overstock → understock stores)
+- Implemented: safety stock from forecast error and lead-time variability, reorder point, order-up-to
+  level, recommended order quantity and value, days of cover, excess stock, status per item, service
+  level per ABC class, flags for every assumed input. Details: [inventory-methodology.md](inventory-methodology.md).
+- Planned: MOQ/case packs, holding and stockout costs (EOQ), stockout-corrected demand, transfer
+  suggestions between stores (Phase 6).
 
 ### 4.4 Authentication & Multi-Tenancy (Planned)
 
@@ -224,3 +228,7 @@ Sales Data
 | ADR-017 | Statistical models in NumPy plus one global gradient-boosting model; no Prophet/statsmodels | Transparent, testable formulas and two well-known dependencies; the global model shares information across series and works for any catalogue size |
 | ADR-018 | Empirical intervals from backtest residuals, with out-of-fold coverage reported | Distribution-free, and the stored coverage shows whether the intervals can be trusted |
 | ADR-019 | Forecast runs persisted (runs, series, scores, points) | Inventory optimisation (Phase 5) and the dashboard read saved forecasts; every run keeps its data provenance |
+| ADR-020 | Periodic-review order-up-to policy with a reorder point, not EOQ | Retail stores reorder on a schedule; the data has no holding or ordering costs, which EOQ needs |
+| ADR-021 | Safety stock σ = backtest RMSE of the selected model | Uses measured forecast error for each series instead of the spread of sales, which would double-count predictable patterns |
+| ADR-022 | Plans persisted with every input and intermediate value | Each recommendation can be explained and recomputed; the dashboard and Phase 6 transfers read saved plans |
+| ADR-023 | Zero forecasts overridden by the recent sales rate for inventory | MAE-based model choice can forecast zero for sparse sellers; stocking to zero would hide real demand (flagged per item) |

@@ -2,7 +2,7 @@
 
 > **AI-Powered Retail Demand Forecasting and Inventory Optimization Platform**
 >
-> ⚠️ **Status: v0.4.0 — PostgreSQL database, data ingestion (Phase 2), sales analytics (Phase 3) and demand forecasting API with backtesting (Phase 4) are working. The Sales Analytics and Demand Forecasting tabs use the live API when a backend is configured. No authentication yet. Forecast accuracy has only been measured on synthetic data.**
+> ⚠️ **Status: v0.5.0 — PostgreSQL database, data ingestion (Phase 2), sales analytics (Phase 3), demand forecasting with backtesting (Phase 4) and inventory optimisation API (Phase 5: safety stock, reorder points, order quantities) are working. The Sales Analytics and Demand Forecasting tabs use the live API when a backend is configured. No authentication yet. Forecasts and inventory recommendations have only been produced from synthetic data.**
 
 ShelfMind AI is a professional portfolio project demonstrating a production-grade monorepo architecture for a retail intelligence platform. It pairs a Next.js dashboard with a Python/FastAPI backend, structured for future integration of time-series forecasting, inventory optimization, and multi-location stock management.
 
@@ -24,7 +24,9 @@ shelfmind-ai/
 │   │   ├── models/           ORM models (master data, sales, inventory, imports)
 │   │   ├── ingestion/        CSV/XLSX readers, row validation, import service
 │   │   ├── analytics/        Sales analytics: filters, statistics, aggregation
-│   │   └── routers/          /health, /api/v1/imports, /api/v1 master data
+│   │   ├── forecasting/      Forecast models, backtesting, model selection, intervals
+│   │   ├── inventory/        Replenishment policy (safety stock, reorder point, order-up-to) and plans
+│   │   └── routers/          /health, imports, master data, analytics, forecast, inventory
 │   ├── migrations/           Alembic migrations
 │   ├── scripts/              Synthetic dataset generator and loader
 │   └── tests/                Pytest suite (PostgreSQL or SQLite)
@@ -33,6 +35,8 @@ shelfmind-ai/
 │   ├── database-schema.md    Tables, constraints, migrations
 │   ├── api-reference.md      Endpoints, import columns, validation rules
 │   ├── analytics-methodology.md  How every analytics figure is calculated
+│   ├── forecasting-methodology.md  Models, backtesting, accuracy metrics
+│   ├── inventory-methodology.md    Safety stock, reorder point, statuses, assumptions
 │   └── development-log.md    Milestones and verification results
 ├── .gitignore
 └── README.md
@@ -183,6 +187,8 @@ npm.cmd run build
 | `GET` | `/api/v1/forecast/models` | Available forecasting models | ✅ Live |
 | `POST` | `/api/v1/forecast/runs` | Train, backtest and forecast (store × SKU × day) | ✅ Live |
 | `GET` | `/api/v1/forecast/runs/*` | Run history, leaderboard, per-series forecasts with intervals, totals | ✅ Live |
+| `POST` | `/api/v1/inventory/plans` | Replenishment plan from a forecast run and the latest inventory | ✅ Live |
+| `GET` | `/api/v1/inventory/plans/*` | Plan history, summaries by store and ABC class, recommendation per store × SKU | ✅ Live |
 
 Full details: [docs/api-reference.md](docs/api-reference.md). **There is no authentication yet** —
 do not expose the backend publicly.
@@ -213,7 +219,7 @@ Backend variables live in git-ignored `backend/.env`; see `backend/.env.example`
 ## Planned Features (Not Yet Implemented)
 
 - 🤖 **Forecasting extensions** — promotion/price/holiday inputs, stockout-corrected demand, background jobs
-- 📦 **Inventory Optimization** — Reorder point & safety stock calculation
+- 📦 **Inventory extensions** — minimum order quantities, case packs, holding/stockout costs, stockout-corrected demand
 - 🔄 **Stock Transfers** — Multi-location redistribution recommendations
 - 📊 **Sales anomaly detection** — flag unusual days and SKUs
 - 🔐 **Authentication** — Role-based access (store manager, analyst, admin)

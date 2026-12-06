@@ -13,7 +13,7 @@ Code: `backend/app/forecasting/` — `models.py` (statistical models), `gbm.py` 
   Models skip them; they are excluded from accuracy figures.
 - **Recorded sales, not true demand.** When an item is out of stock, recorded sales understate demand.
   The inventory data has weekly snapshots only, so stockout days cannot be identified reliably yet;
-  forecasts for items that often stock out will be low. (Phase 5 will revisit this.)
+  forecasts for items that often stock out will be low. Phase 5 inventory plans do not correct this either.
 - **Promotions are not an input.** Future promotion plans are not in the data, and using actual promo
   flags in backtests would leak information the forecast would not have. Forecasts therefore assume a
   normal mix of promotion and non-promotion days.
@@ -122,5 +122,8 @@ background jobs (planned).
 - No promotion, price or holiday inputs; no yearly seasonality beyond what recent levels capture (one year
   of history is not enough to learn it reliably).
 - Intervals do not widen with the horizon.
+- Selecting by MAE can pick a zero forecast for sparse sellers (6 of 128 dev series chose a `naive`
+  forecast of 0 while still selling a few units a week). Inventory plans replace such forecasts with the
+  recent sales rate (flagged); the forecast itself is unchanged.
 - Accuracy has only been measured on synthetic data. It must be re-measured on real sales before any
   forecast is used for ordering.

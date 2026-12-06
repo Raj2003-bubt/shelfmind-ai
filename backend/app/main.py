@@ -5,14 +5,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
-from app.routers import analytics, forecast, health, imports, master_data
+from app.routers import analytics, forecast, health, imports, inventory, master_data
 
 settings = get_settings()
 
 app = FastAPI(
     title="ShelfMind AI",
     description="AI-Powered Retail Demand Forecasting and Inventory Optimization Platform",
-    version="0.4.0",
+    version="0.5.0",
     docs_url="/docs",
     redoc_url="/redoc",
 )
@@ -36,3 +36,4 @@ app.include_router(imports.router)
 app.include_router(master_data.router)
 app.include_router(analytics.router)
 app.include_router(forecast.router)
+app.include_router(inventory.router)

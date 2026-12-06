@@ -2,6 +2,7 @@
 from app.models.facts import InventorySnapshot, SalesRecord
 from app.models.forecasting import ForecastModelScore, ForecastPoint, ForecastRun, ForecastSeries
 from app.models.imports import ImportBatch, ImportRowError
+from app.models.inventory import InventoryPlan, InventoryPlanItem
 from app.models.master import Category, Product, Store, Supplier
 
 __all__ = [
@@ -12,6 +13,8 @@ __all__ = [
     "ForecastSeries",
     "ImportBatch",
     "ImportRowError",
+    "InventoryPlan",
+    "InventoryPlanItem",
     "InventorySnapshot",
     "Product",
     "SalesRecord",

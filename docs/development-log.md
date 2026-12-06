@@ -5,6 +5,43 @@ Newest entries first. Status words: **Verified** (tested and checked), **Complet
 
 ---
 
+## 2026-12-06 — Phase 5 (backend): Inventory optimisation API · Verified
+
+**Work completed**
+- `app/inventory/policy.py`: periodic-review (R, S) policy with a reorder point. Safety stock
+  z·√(T·σ² + d²·σ_L²) from the selected model's backtest RMSE and the supplier's lead-time variability;
+  reorder point, order-up-to level, order quantity and value, days of cover, excess stock; item status
+  (stockout, below reorder point, order due, healthy, overstock, no demand, no snapshot).
+- `app/inventory/service.py` + `/api/v1/inventory` router: plans from a completed forecast run (default
+  the latest), latest inventory snapshots (on hand estimated from sales since the snapshot), supplier lead
+  times and unit costs; service level per ABC class (A 98 %, B 95 %, C 90 % by default); flags for every
+  assumed input; summaries by store and ABC class; item list with filters, urgency sort and paging.
+- Tables `inventory_plans`, `inventory_plan_items` (migration `dad821118125`, additive).
+- API version 0.5.0. Docs: `docs/inventory-methodology.md`, API reference, schema, architecture
+  (ADR-020 to ADR-023), README.
+
+**Bug found while verifying and fixed:** 6 of 128 dev series had a `naive` forecast of 0 (lowest MAE for
+sparse sellers) although they sold 5 to 21 units in the last 28 days, so the first plan labelled them
+"no demand", including one that was out of stock. Plans now use the recent sales rate when the forecast is
+about zero but recent sales exist (`zero_forecast_replaced_by_recent_sales`). Plan #1 in the dev database
+was built before this fix; plan #2 is the corrected one. The forecast selection itself is unchanged and
+the limitation is documented in the forecasting methodology.
+
+**Checks:** 16 policy unit tests (hand-calculated example: s = 69.81, S = 143.72, order 84) and 7 API tests
+(statuses, hand calculation of an item from the forecast API, on-hand estimate, service-level
+monotonicity, filters, sorting, 404/409/422). Full suite: PostgreSQL 120 passed; SQLite 119 passed,
+1 skipped. `alembic check` clean. On the dev database (synthetic data): plan from forecast run #3 built
+in 0.7 s for 128 items; S001/SKU-0008 recomputed independently from raw table values (moving average,
+RMSE 2.855, lead time 5 ± 1.5 days, 0 on hand, 57 on order, class A 98 %) gave s 50.26, S 94.95, order
+38 units, 4,560.00, the same as the API. Plan #2: 4 stockouts (all four zero-stock items), 12 below
+reorder point, 72 order due, 39 healthy, 1 overstock; 2,682 units recommended. These figures come from
+synthetic data and are not business results.
+
+**Limitations:** no MOQ, case packs, shelf capacity or costs (no EOQ); deliveries after a snapshot are
+unknown; stockout-censored demand not corrected; daily forecast errors assumed independent.
+
+---
+
 ## 2026-12-06 — Phase 4 (frontend): Live Demand Forecasting tab · Verified
 
 **Work completed**
