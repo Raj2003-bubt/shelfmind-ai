@@ -148,9 +148,10 @@ export function Header({ currentTab, onOpenMobile }: HeaderProps) {
 
         {/* Right: Store Selector (planned), Backend Status, Environment Badge, Avatar */}
         <div className="flex items-center gap-2 flex-shrink-0">
-          {/* Store Selector — clearly labelled as planned/non-functional */}
+          {/* Store Selector — clearly labelled as planned/non-functional.
+              Hidden on Sales Analytics, which has its own working store filter. */}
           <div
-            className="hidden lg:flex items-center gap-1.5"
+            className={`${currentTab === "analytics" ? "hidden" : "hidden lg:flex"} items-center gap-1.5`}
             title="Store-level filtering will be enabled when live POS data is integrated"
           >
             <label htmlFor="store-select" className="sr-only">

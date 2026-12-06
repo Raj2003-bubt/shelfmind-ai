@@ -93,6 +93,7 @@ All stored errors for a batch. Query: `limit` (1–1000, default 200), `offset`.
 | GET | `/stores` | `search`, `limit`, `offset` | Stores ordered by code |
 | GET | `/suppliers` | `limit`, `offset` | Suppliers with lead-time statistics |
 | GET | `/products` | `search` (SKU or name), `category`, `limit`, `offset` | Products with category name and supplier code |
+| GET | `/categories` | — | All categories with their product count (plain list, not paged) |
 | GET | `/data/summary` | — | Row counts, sales date range, and `contains_synthetic_data` / `contains_real_data` flags |
 
 Paged responses have the shape `{"items": [...], "total": n, "limit": n, "offset": n}`.

@@ -57,7 +57,10 @@ The dashboard is a **single-page application under `/`**. All five sections (Ove
 | `app/layout.tsx` | HTML shell and global metadata (no custom fonts loaded yet) |
 | `components/Header.tsx` | Sticky header; environment-aware backend status (demo/checking/connected/offline) |
 | `components/Sidebar.tsx` | Navigation rail; tab selection; mobile drawer |
-| `components/SalesAnalyticsSection.tsx` | Sales chart with per-window deterministic synthetic data |
+| `components/SalesAnalyticsSection.tsx` | Chooses the live analytics view (API configured) or the static synthetic demo |
+| `components/analytics/LiveSalesAnalytics.tsx` | Live analytics: filters, KPIs, ABC, product table, store/category shares, seasonality, promotion; data-source banner |
+| `components/analytics/SalesTrendChart.tsx` | Dependency-free SVG chart; gaps for days without records, partial buckets drawn lighter |
+| `lib/analytics.ts` | Typed client for `/api/v1/analytics/sales/*`, `/data/summary`, `/stores`, `/categories` |
 | `components/DemandForecastingSection.tsx` | Forecast envelope illustration; model candidates labelled as planned |
 | `components/InventoryHealthSection.tsx` | Inventory health metrics (synthetic) |
 | `components/StockTransfersSection.tsx` | Lateral transfer queue (3 of 6 sample rows shown) |
@@ -94,8 +97,10 @@ Settings are read from `backend/.env` by `core/config.py`.
 The frontend reads `process.env.NEXT_PUBLIC_API_URL` at build time:
 
 ```
-NEXT_PUBLIC_API_URL set  → fetch ${API_URL}/health on mount; show live/offline status
-NEXT_PUBLIC_API_URL unset → "demo" state; no fetch attempted; shows "Demo mode" pill
+NEXT_PUBLIC_API_URL set  → fetch ${API_URL}/health on mount; show live/offline status;
+                            Sales Analytics fetches the analytics API from the browser
+NEXT_PUBLIC_API_URL unset → "demo" state; no fetch attempted; shows "Demo mode" pill;
+                            Sales Analytics shows a labelled static illustration
 ```
 
 This prevents the deployed frontend from ever attempting to reach `localhost:8000` on a visitor's machine. Configure via `frontend/.env.local` (git-ignored) for local development.
@@ -207,3 +212,5 @@ Sales Data
 | ADR-011 | Tests run on PostgreSQL when configured, SQLite otherwise | Production-like checks locally, while the suite still runs anywhere |
 | ADR-012 | Analytics computed on request: SQL aggregation + Python statistics | Always consistent with the latest import and fully traceable; fast enough at current scale. Revisit with materialised views for large catalogues |
 | ADR-013 | Missing store-days are "no data", not zero | Avoids inventing zeros that would bias averages and forecasts |
+| ADR-014 | Dashboard shows the API's `data_source` on every analytics view | Synthetic results can never be mistaken for business results; mixed sources get a separate warning |
+| ADR-015 | Analytics fetched client-side, no chart or data library | The dashboard is already a client component; plain `fetch` + SVG keeps the bundle small and avoids new dependencies |

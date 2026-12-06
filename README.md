@@ -2,7 +2,7 @@
 
 > **AI-Powered Retail Demand Forecasting and Inventory Optimization Platform**
 >
-> ⚠️ **Status: v0.2.0 — PostgreSQL database, data ingestion (Phase 2) and sales analytics API (Phase 3) are working. No ML models and no authentication yet. The dashboard still shows synthetic demo data.**
+> ⚠️ **Status: v0.2.0 — PostgreSQL database, data ingestion (Phase 2) and sales analytics API (Phase 3) are working. The Sales Analytics tab shows live API results when a backend is configured. No ML models and no authentication yet; the other tabs still show synthetic illustrations.**
 
 ShelfMind AI is a professional portfolio project demonstrating a production-grade monorepo architecture for a retail intelligence platform. It pairs a Next.js dashboard with a Python/FastAPI backend, structured for future integration of time-series forecasting, inventory optimization, and multi-location stock management.
 
@@ -129,12 +129,12 @@ The dashboard is a **single-page application (SPA) under `/`**. Navigation betwe
 | Tab | Section | Status |
 |-----|---------|--------|
 | Overview | KPI cards, risk summary | Prototype |
-| Sales Analytics | SKU velocity chart, ABC breakdown | Synthetic demo |
+| Sales Analytics | KPIs, units trend with moving average, ABC/velocity/XYZ/trend per SKU, store and category shares, weekday pattern, promotion comparison; period, granularity, store and category filters | **Live API** when `NEXT_PUBLIC_API_URL` is set (every view labelled with its data source); static synthetic illustration in demo mode |
 | Demand Forecasting | Probabilistic forecast envelope | Synthetic illustration |
 | Inventory Health | Safety stock, DOI matrix | Synthetic demo |
 | Stock Transfers | Lateral rebalancing queue | Synthetic demo |
 
-All charts and tables display **static synthetic data** — not derived from real transactions or trained models.
+The other tabs display **static synthetic data** — not derived from real transactions or trained models. The dev database is loaded with a generated synthetic dataset, so the live Sales Analytics tab shows a prominent **SYNTHETIC DATA** banner until real sales are imported.
 
 ---
 
@@ -175,11 +175,10 @@ npm.cmd run build
 | `GET` | `/health/db` | Database connectivity and migration revision | ✅ Live |
 | `POST` | `/api/v1/imports/{entity}` | Upload CSV/XLSX: stores, suppliers, products, sales, inventory | ✅ Live |
 | `GET` | `/api/v1/imports` | Import history (plus `/{id}` and `/{id}/errors`) | ✅ Live |
-| `GET` | `/api/v1/stores`, `/suppliers`, `/products` | Master data with search and paging | ✅ Live |
+| `GET` | `/api/v1/stores`, `/suppliers`, `/products`, `/categories` | Master data with search and paging | ✅ Live |
 | `GET` | `/api/v1/data/summary` | Loaded row counts; synthetic vs real data flags | ✅ Live |
 | `GET` | `/docs` | Swagger UI | ✅ Live |
 | `GET` | `/redoc` | ReDoc documentation | ✅ Live |
-| `POST` | `/api/v1/forecast/predict` | SKU demand forecast | 🔲 Planned |
 | `GET` | `/api/v1/analytics/sales/*` | Summary, time series, SKU (ABC/velocity/trend), store, category, seasonality | ✅ Live |
 | `POST` | `/api/v1/forecast/*` | Demand forecasting | 🔲 Planned |
 
@@ -214,9 +213,9 @@ Backend variables live in git-ignored `backend/.env`; see `backend/.env.example`
 - 🤖 **Demand Forecasting** — Time-series models (Prophet / LightGBM / Ensemble) per SKU
 - 📦 **Inventory Optimization** — Reorder point & safety stock calculation
 - 🔄 **Stock Transfers** — Multi-location redistribution recommendations
-- 📊 **Sales Analytics dashboard** — connect the Sales Analytics tab to the live API; anomaly detection
+- 📊 **Sales anomaly detection** — flag unusual days and SKUs
 - 🔐 **Authentication** — Role-based access (store manager, analyst, admin)
-- 🏪 **Store Filtering** — Live per-store data filtering (dropdown currently disabled in prototype)
+- 🏪 **Global store filtering** — the header dropdown is still a placeholder (Sales Analytics has its own working store filter)
 
 ---
 

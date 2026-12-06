@@ -8,6 +8,7 @@ import { SalesAnalyticsSection } from "../components/SalesAnalyticsSection";
 import { DemandForecastingSection } from "../components/DemandForecastingSection";
 import { InventoryHealthSection } from "../components/InventoryHealthSection";
 import { StockTransfersSection } from "../components/StockTransfersSection";
+import { isDemoMode } from "../lib/api";
 
 export default function DashboardPage() {
   const [currentTab, setCurrentTab] = useState<TabKey>("overview");
@@ -50,7 +51,9 @@ export default function DashboardPage() {
               <span>Monorepo Foundation (FastAPI + Next.js App Router)</span>
             </div>
             <div className="text-[11px] text-slate-500">
-              Portfolio Foundation Prototype &bull; No real database or models attached
+              {isDemoMode()
+                ? "Demo mode • No backend connected; all figures are static synthetic illustrations"
+                : "Prototype • Sales analytics from the configured API; forecasting and optimisation not yet implemented"}
             </div>
           </div>
         </footer>

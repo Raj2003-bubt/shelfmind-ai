@@ -82,6 +82,9 @@ def test_master_data_listing_and_search(client):
     suppliers = client.get("/api/v1/suppliers").json()
     assert suppliers["items"][0]["lead_time_days"] == 5
 
+    categories = client.get("/api/v1/categories").json()
+    assert [(c["name"], c["products"]) for c in categories] == [("Bakery", 1), ("Dairy", 1)]
+
 
 def test_data_summary_separates_synthetic_and_real(client):
     empty = client.get("/api/v1/data/summary").json()

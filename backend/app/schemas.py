@@ -74,6 +74,12 @@ class StoreOut(ORMModel):
     is_active: bool
 
 
+class CategoryOut(BaseModel):
+    id: int
+    name: str
+    products: int
+
+
 class SupplierOut(ORMModel):
     id: int
     code: str

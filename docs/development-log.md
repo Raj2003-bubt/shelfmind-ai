@@ -5,6 +5,41 @@ Newest entries first. Status words: **Verified** (tested and checked), **Complet
 
 ---
 
+## 2026-12-06 — Phase 3 (frontend): Live Sales Analytics tab · Verified
+
+**Work completed**
+- `frontend/lib/analytics.ts`: typed client for the analytics, data-summary, store and category
+  endpoints (types mirror the backend schemas; API `detail` messages surface as errors).
+- Sales Analytics tab, when `NEXT_PUBLIC_API_URL` is set: period (7D/30D/90D/1Y, ending on the
+  latest day with data), granularity (day/week/month), store and category filters; KPI cards with
+  previous-period change; units chart with 7-day SMA (gaps for days without records, partial
+  weeks/months drawn lighter); ABC class summary; product table (ABC, velocity, XYZ, trend); store
+  and category shares; weekday index; promotion comparison with the API's "not causal" note.
+- Data source shown from the API's `scope.data_source` on every view: a **SYNTHETIC DATA** badge
+  and banner, a separate warning for mixed real + synthetic data, "IMPORTED DATA" for real data.
+- Loading, error (with retry) and empty-database states.
+- Demo mode unchanged in behaviour (no backend → no fetch), but its labels now say it is a static
+  illustration rather than "planned architecture". Sidebar badge, sidebar note and footer text
+  depend on the mode, so the deployed demo never claims live data.
+- Backend: `GET /api/v1/categories` for the category filter (test extended).
+
+**Tests and checks:** backend 69 passed on PostgreSQL, 68 passed + 1 skipped on SQLite;
+`eslint` clean; `tsc --noEmit` clean; `next build` succeeds (built without the API URL, the page
+shows the "Demo" badge and no "Live API" text).
+
+**Manual verification (browser, dev database with synthetic data):** default 90-day view showed
+68,306 units, 8,303,168.75 revenue, 11,402 records (the totals verified against the CSV files in
+the backend milestone). Store S003 + category Dairy showed 3,155 units, 380,929.75 revenue,
+443 records, −7.9 % / −8.9 % vs the previous 90 days — identical to an independent computation from
+the raw CSVs. Week and month views, the 1-year period, stopping the backend (error card) and
+retrying after restart all behaved as expected.
+
+**Known limitations:** the product table loads at most 200 SKUs per request (the total is shown);
+revenue has no currency because the data carries none; chart tooltips are native browser tooltips;
+the header's global store dropdown is still a placeholder (hidden on this tab).
+
+---
+
 ## 2026-12-06 — Phase 3 (backend): Sales analytics API · Verified
 
 **Work completed**

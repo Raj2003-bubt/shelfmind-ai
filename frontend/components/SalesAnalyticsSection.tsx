@@ -3,31 +3,45 @@
 import React, { useState } from "react";
 import { AnalyticsIcon } from "./Icons";
 import { getSalesChartData, TimeRange } from "../lib/syntheticData";
+import { isDemoMode } from "../lib/api";
+import { LiveSalesAnalytics } from "./analytics/LiveSalesAnalytics";
 
+/**
+ * Sales Analytics tab.
+ * - Backend configured (NEXT_PUBLIC_API_URL): live figures from the analytics API,
+ *   labelled with the data source the API reports (synthetic / imported / mixed).
+ * - Demo mode (no backend): a static synthetic illustration, clearly labelled.
+ */
 export function SalesAnalyticsSection() {
+  return isDemoMode() ? <DemoSalesAnalytics /> : <LiveSalesAnalytics />;
+}
+
+function DemoSalesAnalytics() {
   const [timeRange, setTimeRange] = useState<TimeRange>("30d");
   const chart = getSalesChartData(timeRange);
 
   return (
     <div className="space-y-6">
-      {/* Planned Feature Header Banner */}
+      {/* Demo Mode Header Banner */}
       <div className="p-5 sm:p-6 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-              MODULE STATUS: PLANNED ARCHITECTURE
+              DEMO MODE — NO BACKEND CONFIGURED
             </span>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400">
-              SYNTHETIC BENCHMARK
+              STATIC SYNTHETIC ILLUSTRATION
             </span>
           </div>
           <h2 className="text-xl font-bold text-slate-100">
             Sales Velocity &amp; Historical Demand Analytics
           </h2>
           <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-            This module will ingest daily point-of-sale transactions and ERP
-            stock movements to compute SKU sales velocity, seasonal seasonality
-            curves, and demand variance.
+            The analytics API computes sales velocity, ABC classes, demand
+            variability, trends and seasonality from imported daily sales. This
+            deployment has no backend connected, so the chart and class cards
+            below are a static illustration, not computed results. Set
+            NEXT_PUBLIC_API_URL to view live analytics.
           </p>
         </div>
 
@@ -66,7 +80,7 @@ export function SalesAnalyticsSection() {
             </p>
           </div>
           <span className="text-[11px] text-slate-500 font-mono">
-            ETL Target: pos_transactions_daily
+            Source: static demo data
           </span>
         </div>
 

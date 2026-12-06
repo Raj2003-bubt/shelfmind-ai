@@ -17,7 +17,7 @@ from app.models import (
     Store,
     Supplier,
 )
-from app.schemas import DataSummary, Page, ProductOut, StoreOut, SupplierOut
+from app.schemas import CategoryOut, DataSummary, Page, ProductOut, StoreOut, SupplierOut
 
 router = APIRouter(prefix="/api/v1", tags=["Master Data"])
 
@@ -55,6 +55,17 @@ def list_suppliers(
     return Page[SupplierOut](
         items=[SupplierOut.model_validate(s) for s in items], total=total, limit=limit, offset=offset
     )
+
+
+@router.get("/categories", response_model=list[CategoryOut], summary="List product categories")
+def list_categories(db: Annotated[Session, Depends(get_db)]) -> list[CategoryOut]:
+    rows = db.execute(
+        select(Category.id, Category.name, func.count(Product.id))
+        .outerjoin(Product, Product.category_id == Category.id)
+        .group_by(Category.id, Category.name)
+        .order_by(Category.name)
+    ).all()
+    return [CategoryOut(id=i, name=n, products=c) for i, n, c in rows]
 
 
 @router.get("/products", response_model=Page[ProductOut], summary="List products (SKUs)")

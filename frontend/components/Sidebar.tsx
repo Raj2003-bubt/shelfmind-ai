@@ -9,6 +9,7 @@ import {
   TransfersIcon,
   XIcon,
 } from "./Icons";
+import { isDemoMode } from "../lib/api";
 
 export type TabKey =
   | "overview"
@@ -40,7 +41,8 @@ const navItems: NavItem[] = [
   {
     key: "analytics",
     label: "Sales Analytics",
-    badge: "Planned",
+    // Live when a backend is configured; static illustration otherwise.
+    badge: isDemoMode() ? "Demo" : "Live API",
     icon: AnalyticsIcon,
   },
   {
@@ -184,11 +186,13 @@ export function Sidebar({
             <div className="flex items-center gap-2 mb-1.5">
               <span className="w-2 h-2 rounded-full bg-amber-400" />
               <span className="text-[11px] font-semibold text-slate-300">
-                Synthetic Preview Mode
+                {isDemoMode() ? "Synthetic Preview Mode" : "Development Backend"}
               </span>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              No live POS, operational databases, or active inference models are attached in this foundation release.
+              {isDemoMode()
+                ? "No backend, POS feed, database or inference model is attached. All figures are static illustrations."
+                : "Sales Analytics reads the configured API and labels each result with its data source. Other modules still show synthetic illustrations; no forecasting model is attached yet."}
             </p>
           </div>
         </div>
