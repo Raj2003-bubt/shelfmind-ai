@@ -1,0 +1,103 @@
+# ShelfMind AI — API Reference
+
+Base URL (local): `http://localhost:8000` · Interactive docs: `/docs` (Swagger) and `/redoc`.
+
+> **Security status:** there is **no authentication yet** (planned for Phase 9). The upload
+> endpoints write to the database, so the backend must not be exposed publicly until auth exists.
+
+## System
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/health` | Liveness: `{"status":"ok","project":"ShelfMind AI"}` |
+| GET | `/health/db` | Database check: `status` (`ok`/`unavailable`), `dialect`, `migration_revision` |
+
+## Data ingestion — `/api/v1/imports`
+
+### `GET /api/v1/imports/entities`
+Lists the importable entities with their required and optional columns, natural key and accepted
+header aliases.
+
+### `POST /api/v1/imports/{entity}`
+Upload one CSV (UTF-8; Windows-1252 accepted) or XLSX file (first sheet) as multipart field `file`.
+`entity` is one of `stores`, `suppliers`, `products`, `sales`, `inventory`.
+
+Query parameters:
+
+| Name | Default | Meaning |
+|---|---|---|
+| `duplicate_policy` | `skip` | When a row's key already exists in the database: `skip` keeps the stored row; `update` overwrites it |
+| `is_synthetic` | `false` | Marks the batch as generated sample data |
+| `allow_duplicate_file` | `false` | Allow re-importing a byte-identical file |
+
+Returns **201** with the batch (always recorded, even when the file is rejected). Check `status`:
+
+- `completed` — every row accepted
+- `completed_with_errors` — some rows accepted, some rejected (see `errors_preview` / errors endpoint)
+- `failed` — nothing saved (unreadable file, missing columns, identical file, or every row invalid)
+
+Other responses: **404** unknown entity, **413** file over the size limit (25 MB default),
+**422** invalid query parameter.
+
+Import order: `suppliers` → `products`; `stores` → `sales` and `inventory`.
+
+#### Columns per entity
+
+Headers are matched case-insensitively; spaces and dashes count as underscores.
+
+| Entity | Required | Optional | Natural key |
+|---|---|---|---|
+| stores | store_code, store_name | city, region, is_active | store_code |
+| suppliers | supplier_code, supplier_name | lead_time_days, lead_time_std_days | supplier_code |
+| products | sku, product_name | category, supplier_code, unit_cost, unit_price, is_active | sku |
+| sales | store_code, sku, sales_date, units_sold | revenue, on_promotion | store_code + sku + sales_date |
+| inventory | store_code, sku, snapshot_date, on_hand | on_order | store_code + sku + snapshot_date |
+
+Accepted aliases include `date` → `sales_date`/`snapshot_date`, `qty`/`quantity`/`units` → `units_sold`,
+`promo` → `on_promotion`, `store_id` → `store_code`. Unrecognised columns are ignored and listed in
+the batch `message`.
+
+#### Validation and missing values
+
+| Rule | Error code |
+|---|---|
+| Required column absent from header | `missing_column` (whole file fails) |
+| Required cell blank | `value_error` ("required value is missing") |
+| Date not `YYYY-MM-DD` (or `YYYY/MM/DD`; real dates in XLSX) | `value_error` |
+| Date in the future | `value_error` |
+| Whole number expected (units, stock) | `value_error` |
+| Negative units, stock, prices or lead times | `greater_than_equal` |
+| Booleans: `true/false`, `yes/no`, `y/n`, `1/0` | `value_error` otherwise |
+| Unknown store code, SKU or supplier code | `unknown_reference` |
+| Same natural key twice in one file (first kept) | `duplicate_in_file` |
+
+Blank optional cells: `is_active` → `true`, `on_order` → `0`, `on_promotion` → `false`, others stay
+empty. With `duplicate_policy=update`, a blank optional cell in a master-data file leaves the stored
+value unchanged; for sales and inventory rows the uploaded row replaces the stored one.
+
+Codes and SKUs are case-sensitive. Thousands separators (`1,234.50`) are accepted in numbers.
+
+### `GET /api/v1/imports`
+Import history, newest first. Query: `entity`, `status`, `limit` (1–200, default 50), `offset`.
+
+### `GET /api/v1/imports/{batch_id}`
+One batch with `error_count` and the first 50 errors.
+
+### `GET /api/v1/imports/{batch_id}/errors`
+All stored errors for a batch. Query: `limit` (1–1000, default 200), `offset`.
+
+## Master data — `/api/v1`
+
+| Method | Path | Query | Description |
+|---|---|---|---|
+| GET | `/stores` | `search`, `limit`, `offset` | Stores ordered by code |
+| GET | `/suppliers` | `limit`, `offset` | Suppliers with lead-time statistics |
+| GET | `/products` | `search` (SKU or name), `category`, `limit`, `offset` | Products with category name and supplier code |
+| GET | `/data/summary` | — | Row counts, sales date range, and `contains_synthetic_data` / `contains_real_data` flags |
+
+Paged responses have the shape `{"items": [...], "total": n, "limit": n, "offset": n}`.
+
+## Planned endpoints (not implemented)
+
+`/api/v1/analytics/*` (Phase 3), `/api/v1/forecast/*` (Phase 4), `/api/v1/inventory/*` optimisation
+(Phase 5), `/api/v1/transfers/*` (Phase 6), `/api/v1/auth/*` (Phase 9), `/api/v1/reports/*`.

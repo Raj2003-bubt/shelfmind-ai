@@ -41,6 +41,8 @@ datasets/
 *.pkl
 *.joblib
 models/
+# ...but the ORM package is source code, not a trained-model artifact
+!backend/app/models/
 checkpoints/
 
 # ── OS & Editor ──────────────────────────────────────────────────────────────
@@ -62,3 +64,7 @@ yarn-error.log*
 # ── Audit / Export Archives ──────────────────────────────────────────────────
 shelfmind-ai-audit.zip
 *.audit.zip
+
+# ── Generated synthetic sample data (reproducible via backend/scripts) ───────
+backend/sample_data/
+backend/*.db

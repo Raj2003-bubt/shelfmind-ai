@@ -4,22 +4,25 @@ ShelfMind AI — FastAPI Application Entry Point
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import health
+from app.core.config import get_settings
+from app.routers import health, imports, master_data
+
+settings = get_settings()
 
 app = FastAPI(
     title="ShelfMind AI",
     description="AI-Powered Retail Demand Forecasting and Inventory Optimization Platform",
-    version="0.1.0",
+    version="0.2.0",
     docs_url="/docs",
     redoc_url="/redoc",
 )
 
 # ---------------------------------------------------------------------------
-# CORS — allow the Next.js dev server during local development
+# CORS — origins come from the CORS_ORIGINS setting (default: Next.js dev server)
 # ---------------------------------------------------------------------------
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -29,3 +32,5 @@ app.add_middleware(
 # Routers
 # ---------------------------------------------------------------------------
 app.include_router(health.router, tags=["System"])
+app.include_router(imports.router)
+app.include_router(master_data.router)

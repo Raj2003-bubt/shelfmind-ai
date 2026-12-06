@@ -1,6 +1,6 @@
 # ShelfMind AI — System Architecture
 
-> **Stage:** Foundation Prototype (v0.1.0)  
+> **Stage:** v0.2.0 — Phase 2 (database and data ingestion)  
 > **Updated:** December 2026
 
 ---
@@ -20,20 +20,20 @@ ShelfMind AI is designed as a multi-tier SaaS platform that ingests retail sales
 ┌──────────────────────▼──────────────────────────────────┐
 │               FastAPI Backend (port 8000)                │
 │   ┌──────────┐  ┌────────────┐  ┌──────────────────┐   │
-│   │  /health │  │ /forecasts │  │  /inventory      │   │
-│   │ (live)   │  │ (planned)  │  │  (planned)       │   │
+│   │ /health  │  │ /imports   │  │ /forecasts       │   │
+│   │ (live)   │  │ (live)     │  │  (planned)       │   │
 │   └──────────┘  └────────────┘  └──────────────────┘   │
 └──────────────────────┬──────────────────────────────────┘
                        │
        ┌───────────────┼───────────────┐
        ▼               ▼               ▼
-  PostgreSQL      ML Service      Redis Cache
-  (planned)       (planned)       (planned)
+  PostgreSQL 17   ML Service      Redis Cache
+  (live, local)   (planned)       (planned)
 ```
 
 ---
 
-## 2. Current Implementation (v0.1.0)
+## 2. Current Implementation (v0.2.0)
 
 ### Frontend — `frontend/`
 
@@ -71,11 +71,20 @@ The dashboard is a **single-page application under `/`**. All five sections (Ove
 | Python | 3.12 | Runtime |
 | FastAPI | 0.115.x | Async REST API framework |
 | Uvicorn | latest | ASGI server with hot-reload |
-| Pydantic | v2 | Request/response validation |
-| Pytest | 8.x | Automated testing |
+| Pydantic / pydantic-settings | v2 | Validation and configuration |
+| SQLAlchemy | 2.0 | ORM and database access |
+| Alembic | 1.x | Schema migrations |
+| PostgreSQL (psycopg 3) | 17 | Primary database |
+| openpyxl | 3.1 | XLSX ingestion |
+| Pytest | 8.x | Automated testing (PostgreSQL or SQLite) |
 
-**Current endpoints:**
-- `GET /health` → `{"status":"ok","project":"ShelfMind AI"}`
+**Layers:** `routers/` (HTTP) → `ingestion/service.py` (business rules) → `models/` (ORM) → PostgreSQL.
+Settings are read from `backend/.env` by `core/config.py`.
+
+**Current endpoints:** see [api-reference.md](api-reference.md) — `/health`, `/health/db`,
+`/api/v1/imports/*`, `/api/v1/stores`, `/api/v1/suppliers`, `/api/v1/products`, `/api/v1/data/summary`.
+
+**Schema:** see [database-schema.md](database-schema.md).
 
 ---
 
@@ -94,15 +103,15 @@ This prevents the deployed frontend from ever attempting to reach `localhost:800
 
 ## 4. Future Integration Points
 
-### 4.1 Data Ingestion Layer (Planned)
+### 4.1 Data Ingestion Layer (file upload implemented; connectors planned)
 
 ```
-POS Systems → ETL Pipeline → PostgreSQL (normalized) → Feature Store
+CSV/XLSX upload → validation → PostgreSQL (stores, products, sales_records, inventory_snapshots)
+                       └──────→ import_batches + import_row_errors (history and error report)
 ```
 
-- Ingest from CSV export, Shopify API, or SAP connectors
-- Scheduled via Celery + Redis or Apache Airflow
-- Schema: `products`, `stores`, `sales_transactions`, `inventory_snapshots`
+- Implemented: synchronous CSV/XLSX upload with row validation, duplicate detection and import history
+- Planned: POS/ERP connectors (Shopify, SAP), background processing for large files, transaction-level POS data
 
 ### 4.2 ML Forecasting Service (Planned)
 
@@ -191,3 +200,7 @@ Sales Data
 | ADR-005 | Pytest over unittest | Superior fixture system, async support, cleaner assertions |
 | ADR-006 | Demo mode via env var | Prevents localhost fetch on deployed frontend; no hardcoded URLs |
 | ADR-007 | Deterministic synthetic data | Honest demo controls; no Math.random(); stable SSR hydration |
+| ADR-008 | Daily store × SKU sales grain | Matches the forecasting grain and common POS exports; transaction-level data can be aggregated on import later |
+| ADR-009 | Every row carries `import_batch_id`; batches carry `is_synthetic` | Every figure is traceable to its source file; synthetic data can never be mixed up with real data |
+| ADR-010 | Valid rows saved, invalid rows reported (not all-or-nothing per file) | Real exports usually contain a few bad rows; users get a precise error list instead of a blanket rejection. File-level problems still reject the whole file |
+| ADR-011 | Tests run on PostgreSQL when configured, SQLite otherwise | Production-like checks locally, while the suite still runs anywhere |

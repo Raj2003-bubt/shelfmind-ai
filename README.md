@@ -2,7 +2,7 @@
 
 > **AI-Powered Retail Demand Forecasting and Inventory Optimization Platform**
 >
-> ⚠️ **Status: Foundation Prototype v0.1.0 — no ML models, no live database, no authentication. Work in progress.**
+> ⚠️ **Status: v0.2.0 — PostgreSQL database and data ingestion are working (Phase 2). No ML models, no analytics endpoints and no authentication yet. The dashboard still shows synthetic demo data.**
 
 ShelfMind AI is a professional portfolio project demonstrating a production-grade monorepo architecture for a retail intelligence platform. It pairs a Next.js dashboard with a Python/FastAPI backend, structured for future integration of time-series forecasting, inventory optimization, and multi-location stock management.
 
@@ -16,15 +16,22 @@ shelfmind-ai/
 │   ├── app/           App Router root (single-page dashboard at "/")
 │   ├── components/    Dashboard sections and UI components
 │   └── lib/           Utilities: api.ts, syntheticData.ts
-├── backend/           Python 3.12 · FastAPI · Uvicorn
+├── backend/           Python 3.12 · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 17
 │   ├── app/
 │   │   ├── main.py           Application entry point & middleware
-│   │   └── routers/
-│   │       └── health.py     GET /health endpoint
-│   └── tests/
-│       └── test_health.py    Pytest test suite
+│   │   ├── core/config.py    Settings (reads backend/.env)
+│   │   ├── db/               Engine, sessions, declarative base
+│   │   ├── models/           ORM models (master data, sales, inventory, imports)
+│   │   ├── ingestion/        CSV/XLSX readers, row validation, import service
+│   │   └── routers/          /health, /api/v1/imports, /api/v1 master data
+│   ├── migrations/           Alembic migrations
+│   ├── scripts/              Synthetic dataset generator and loader
+│   └── tests/                Pytest suite (PostgreSQL or SQLite)
 ├── docs/
-│   └── architecture.md       System design & future integration points
+│   ├── architecture.md       System design & ADRs
+│   ├── database-schema.md    Tables, constraints, migrations
+│   ├── api-reference.md      Endpoints, import columns, validation rules
+│   └── development-log.md    Milestones and verification results
 ├── .gitignore
 └── README.md
 ```
@@ -40,6 +47,7 @@ See [docs/architecture.md](docs/architecture.md) for the full system design.
 | Node.js | v24.19.0 |
 | npm | v11.17.0 |
 | Python | 3.12.x |
+| PostgreSQL | 17.x |
 | Git | 2.52+ |
 
 ---
@@ -65,9 +73,22 @@ python -m venv .venv
 # Install dependencies (first time only)
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
+# Configure the database (first time only): copy the template and fill in your
+# local PostgreSQL credentials. backend/.env is git-ignored.
+copy .env.example .env
+
+# Create or upgrade the database schema
+.\.venv\Scripts\python.exe -m alembic upgrade head
+
+# Optional: generate and load the SYNTHETIC sample dataset (clearly flagged as synthetic)
+.\.venv\Scripts\python.exe scripts\generate_sample_data.py
+.\.venv\Scripts\python.exe scripts\load_sample_data.py
+
 # Run the API server (hot-reload enabled)
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
+
+Without `backend/.env`, the API falls back to a local SQLite file (`backend/shelfmind-dev.db`).
 
 API is now available at **http://localhost:8000**  
 Interactive docs at **http://localhost:8000/docs**
@@ -124,14 +145,9 @@ cd C:\Users\hp\Projects\shelfmind-ai\backend
 .\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
-Expected output:
-```
-tests/test_health.py::test_health_returns_200   PASSED
-tests/test_health.py::test_health_response_body PASSED
-tests/test_health.py::test_health_content_type  PASSED
-
-3 passed in ~0.5s
-```
+Tests use `TEST_DATABASE_URL` from `backend/.env` (a PostgreSQL database whose name contains
+`test`; **every table there is dropped and recreated**). Without it they run on in-memory SQLite,
+where the migration test is skipped.
 
 ### Frontend Lint
 
@@ -154,10 +170,18 @@ npm.cmd run build
 | Method | Path | Description | Status |
 |--------|------|-------------|--------|
 | `GET` | `/health` | Service liveness check | ✅ Live |
+| `GET` | `/health/db` | Database connectivity and migration revision | ✅ Live |
+| `POST` | `/api/v1/imports/{entity}` | Upload CSV/XLSX: stores, suppliers, products, sales, inventory | ✅ Live |
+| `GET` | `/api/v1/imports` | Import history (plus `/{id}` and `/{id}/errors`) | ✅ Live |
+| `GET` | `/api/v1/stores`, `/suppliers`, `/products` | Master data with search and paging | ✅ Live |
+| `GET` | `/api/v1/data/summary` | Loaded row counts; synthetic vs real data flags | ✅ Live |
 | `GET` | `/docs` | Swagger UI | ✅ Live |
 | `GET` | `/redoc` | ReDoc documentation | ✅ Live |
 | `POST` | `/api/v1/forecast/predict` | SKU demand forecast | 🔲 Planned |
-| `GET` | `/api/v1/inventory` | Inventory snapshots | 🔲 Planned |
+| `GET` | `/api/v1/analytics/*` | Sales analytics | 🔲 Planned |
+
+Full details: [docs/api-reference.md](docs/api-reference.md). **There is no authentication yet** —
+do not expose the backend publicly.
 
 ---
 
@@ -165,7 +189,12 @@ npm.cmd run build
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `NEXT_PUBLIC_API_URL` | No | Backend base URL (e.g., `http://localhost:8000`). Omit to run in demo mode. |
+| `NEXT_PUBLIC_API_URL` | No | Frontend: backend base URL (e.g., `http://localhost:8000`). Omit to run in demo mode. |
+| `DATABASE_URL` | Backend | SQLAlchemy URL, e.g. `postgresql+psycopg://shelfmind:…@localhost:5432/shelfmind` |
+| `TEST_DATABASE_URL` | No | Test database (name must contain `test`) |
+| `CORS_ORIGINS` | No | Comma-separated browser origins (default `http://localhost:3000`) |
+
+Backend variables live in git-ignored `backend/.env`; see `backend/.env.example`.
 
 > **Security:** `NEXT_PUBLIC_API_URL` is a URL only — never a secret. Never store tokens or passwords in `NEXT_PUBLIC_` variables (they are embedded in the client bundle).
 
@@ -184,7 +213,6 @@ npm.cmd run build
 - 🔄 **Stock Transfers** — Multi-location redistribution recommendations
 - 📊 **Sales Analytics** — Real historical trend analysis and anomaly detection
 - 🔐 **Authentication** — Role-based access (store manager, analyst, admin)
-- 🗄️ **Database** — PostgreSQL with time-series schema
 - 🏪 **Store Filtering** — Live per-store data filtering (dropdown currently disabled in prototype)
 
 ---
