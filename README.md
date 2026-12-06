@@ -2,7 +2,7 @@
 
 > **AI-Powered Retail Demand Forecasting and Inventory Optimization Platform**
 >
-> ⚠️ **Status: v0.5.0 — PostgreSQL database, data ingestion (Phase 2), sales analytics (Phase 3), demand forecasting with backtesting (Phase 4) and inventory optimisation API (Phase 5: safety stock, reorder points, order quantities) are working. The Sales Analytics and Demand Forecasting tabs use the live API when a backend is configured. No authentication yet. Forecasts and inventory recommendations have only been produced from synthetic data.**
+> ⚠️ **Status: v0.5.0 — PostgreSQL database, data ingestion (Phase 2), sales analytics (Phase 3), demand forecasting with backtesting (Phase 4) and inventory optimisation API (Phase 5: safety stock, reorder points, order quantities) are working. The Sales Analytics, Demand Forecasting and Inventory Health tabs use the live API when a backend is configured. No authentication yet. Forecasts and inventory recommendations have only been produced from synthetic data.**
 
 ShelfMind AI is a professional portfolio project demonstrating a production-grade monorepo architecture for a retail intelligence platform. It pairs a Next.js dashboard with a Python/FastAPI backend, structured for future integration of time-series forecasting, inventory optimization, and multi-location stock management.
 
@@ -135,10 +135,10 @@ The dashboard is a **single-page application (SPA) under `/`**. Navigation betwe
 | Overview | KPI cards, risk summary | Prototype |
 | Sales Analytics | KPIs, units trend with moving average, ABC/velocity/XYZ/trend per SKU, store and category shares, weekday pattern, promotion comparison; period, granularity, store and category filters | **Live API** when `NEXT_PUBLIC_API_URL` is set (every view labelled with its data source); static synthetic illustration in demo mode |
 | Demand Forecasting | Run forecasts (7–90 days), model leaderboard, totals chart, per store × SKU table, series detail with 80% interval and per-model backtest scores | **Live API** when `NEXT_PUBLIC_API_URL` is set (synthetic training data flagged); static illustration in demo mode |
-| Inventory Health | Safety stock, DOI matrix | Synthetic demo |
+| Inventory Health | Build replenishment plans from a forecast run (7- or 14-day review), stock-health composition, store and ABC summaries, recommendations per store × SKU with filters, and each item's calculation written out with its own numbers | **Live API** when `NEXT_PUBLIC_API_URL` is set (synthetic data flagged); static illustration in demo mode |
 | Stock Transfers | Lateral rebalancing queue | Synthetic demo |
 
-The other tabs display **static synthetic data** — not derived from real transactions or trained models. The dev database is loaded with a generated synthetic dataset, so the live Sales Analytics tab shows a prominent **SYNTHETIC DATA** banner until real sales are imported.
+Overview and Stock Transfers display **static synthetic data** — not derived from real transactions or trained models. The dev database is loaded with a generated synthetic dataset, so the live Sales Analytics tab shows a prominent **SYNTHETIC DATA** banner until real sales are imported.
 
 ---
 

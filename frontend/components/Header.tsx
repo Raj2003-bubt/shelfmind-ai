@@ -29,7 +29,7 @@ const tabTitles: Record<TabKey, { title: string; subtitle: string }> = {
   inventory: {
     title: "Inventory Health & Safety Stock",
     subtitle:
-      "Days of Inventory on Hand (DOI), reorder triggers, and stockout probability matrix",
+      "Safety stock, reorder points, order quantities and days of cover per store × SKU",
   },
   transfers: {
     title: "Inter-Store Stock Transfers",
@@ -152,7 +152,7 @@ export function Header({ currentTab, onOpenMobile }: HeaderProps) {
               Hidden on Sales Analytics and Demand Forecasting, which have their own store filters. */}
           <div
             className={`${
-              currentTab === "analytics" || currentTab === "forecasting" ? "hidden" : "hidden lg:flex"
+              currentTab === "analytics" || currentTab === "forecasting" || currentTab === "inventory" ? "hidden" : "hidden lg:flex"
             } items-center gap-1.5`}
             title="Store-level filtering will be enabled when live POS data is integrated"
           >

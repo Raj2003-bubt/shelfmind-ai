@@ -53,7 +53,7 @@ export default function DashboardPage() {
             <div className="text-[11px] text-slate-500">
               {isDemoMode()
                 ? "Demo mode • No backend connected; all figures are static synthetic illustrations"
-                : "Prototype • Sales analytics and forecasting from the configured API; inventory optimisation not yet implemented"}
+                : "Prototype • Sales analytics, forecasting and inventory plans from the configured API; stock transfers not yet implemented"}
             </div>
           </div>
         </footer>

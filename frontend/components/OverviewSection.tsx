@@ -316,17 +316,31 @@ export function OverviewSection({ onNavigate }: OverviewSectionProps) {
               </div>
 
               <div className="flex items-start gap-3">
+                <div className="p-1 rounded-full bg-emerald-500/10 text-emerald-400 mt-0.5">
+                  <CheckCircleIcon className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-200">
+                    Inventory Optimization
+                  </h4>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    Safety stock, reorder points and order quantities per store × SKU (API).
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
                 <div className="p-1 rounded-full bg-slate-800 text-slate-500 mt-0.5">
                   <span className="block w-4 h-4 rounded-full border border-slate-600 text-center text-[10px] leading-3">
-                    3
+                    &rarr;
                   </span>
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-slate-300">
-                    Phase 3: Inventory Optimization
+                    Next: Stock Transfers
                   </h4>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    Safety stock calculations, ROP triggers, and redistribution.
+                    Rebalancing overstock to understocked stores.
                   </p>
                 </div>
               </div>

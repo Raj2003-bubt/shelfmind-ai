@@ -5,6 +5,32 @@ Newest entries first. Status words: **Verified** (tested and checked), **Complet
 
 ---
 
+## 2026-12-06 — Phase 5 (frontend): Live Inventory Health tab · Verified
+
+**Work completed**
+- `lib/inventory.ts` (typed client for `/api/v1/inventory`).
+- Inventory Health tab with a backend configured: build a plan from a chosen forecast run with a 7- or
+  14-day review period; switch between saved plans; KPIs (items needing action, recommended order units
+  and value, stock value, stock above the order-up-to level); stock-health bar with every status; summaries
+  by store and by ABC class (with service levels); recommendations table with "act now / order due /
+  excess / all" filter, store filter, search, sorting and paging; item detail that writes out the safety
+  stock, reorder point and order-up-to calculation with the item's own numbers and explains each flag.
+- **BUILT FROM SYNTHETIC DATA** notice (or a mixed-data warning) from the plan's two data sources.
+- Demo mode relabelled: "DEMO MODE · STATIC ILLUSTRATION · NOT FROM DATA" instead of "Optimization
+  engine / algorithmic specification"; removed "Phase 3 will compute" and "1,420 active SKUs"; the formula
+  shown matches the implemented one. Sidebar badge (Demo / Live API), sidebar note, header subtitle,
+  footer and the Overview roadmap updated; the placeholder store selector is hidden on this tab.
+
+**Checks:** `eslint` and `tsc --noEmit` clean; `next build` succeeds; the pre-rendered demo page has no
+"Live API" text and no backend URL. In the browser against the dev database: plan #2 showed the same
+figures as the API (16 items needing action, 2,682 units, stock value 689,283.00, statuses
+4/12/72/39/1/0/0); S001/SKU-0008 detail showed s 50.3, S 95.0, order 38 units, 4,560.00, matching the
+independent calculation; "Build new plan" with a 14-day review created plan #3 (8,152 units; same
+4 stockouts and 12 below reorder point, as the reorder point does not depend on the review period); the
+excess filter returned the single overstock item; no console errors. Figures are from synthetic data.
+
+---
+
 ## 2026-12-06 — Phase 5 (backend): Inventory optimisation API · Verified
 
 **Work completed**

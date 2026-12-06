@@ -2,8 +2,19 @@
 
 import React from "react";
 import { AlertTriangleIcon, CheckCircleIcon, InventoryIcon } from "./Icons";
+import { isDemoMode } from "../lib/api";
+import { LiveInventoryHealth } from "./inventory/LiveInventoryHealth";
 
+/**
+ * Inventory Health tab.
+ * - Backend configured: replenishment plans from the inventory API.
+ * - Demo mode: a static illustration, clearly labelled.
+ */
 export function InventoryHealthSection() {
+  return isDemoMode() ? <DemoInventoryHealth /> : <LiveInventoryHealth />;
+}
+
+function DemoInventoryHealth() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
@@ -11,17 +22,18 @@ export function InventoryHealthSection() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-              MODULE: INVENTORY OPTIMIZATION ENGINE
+              DEMO MODE
             </span>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400">
-              ALGORITHMIC SPECIFICATION
+              STATIC ILLUSTRATION · NOT FROM DATA
             </span>
           </div>
           <h2 className="text-xl font-bold text-slate-100">
             Inventory Health &amp; Safety Stock Buffer Calibration
           </h2>
           <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-            Continuous Days of Inventory (DOI) monitoring and dynamic Reorder Point (ROP) optimization to balance stockout penalties against warehouse carrying costs.
+            An illustration of this view with invented numbers. Connect a backend (NEXT_PUBLIC_API_URL) to compute
+            safety stock, reorder points and order quantities per store and SKU from backtested forecasts.
           </p>
         </div>
       </div>
@@ -35,7 +47,7 @@ export function InventoryHealthSection() {
               <InventoryIcon className="w-4 h-4 text-indigo-400" />
               Network Inventory Composition (Simulated Sample)
             </h3>
-            <span className="text-xs text-slate-500 font-mono">1,420 Active SKUs</span>
+            <span className="text-xs text-slate-500 font-mono">Illustrative figures</span>
           </div>
 
           {/* Segmented Progress Bar */}
@@ -100,39 +112,44 @@ export function InventoryHealthSection() {
         <div className="p-5 sm:p-6 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between">
           <div>
             <h3 className="text-sm font-bold text-slate-100 pb-2 border-b border-slate-800">
-              Planned Reorder Model
+              Reorder Model (computed by the API)
             </h3>
             <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-              Phase 3 will compute dynamic reorder thresholds using probabilistic lead-time demand:
+              With a backend connected, each store &times; SKU gets a reorder point from lead-time demand and
+              forecast error:
             </p>
 
             <div className="mt-4 p-3 rounded-xl bg-slate-950 border border-slate-800/80 font-mono text-center">
               <div className="text-xs text-indigo-300 font-bold">
-                ROP = (d &times; L) + SS
+                s = D(L) + SS(L)
               </div>
               <div className="text-[10px] text-slate-400 mt-1">
-                SS = Z<sub>&alpha;</sub> &times; &radic;(L &times; &sigma;<sub>d</sub><sup>2</sup> + d<sup>2</sup> &times; &sigma;<sub>L</sub><sup>2</sup>)
+                SS(T) = z &times; &radic;(T &times; &sigma;<sup>2</sup> + d<sup>2</sup> &times; &sigma;<sub>L</sub><sup>2</sup>)
               </div>
             </div>
 
             <div className="mt-3 space-y-1.5 text-[11px] text-slate-400">
               <div className="flex justify-between">
-                <span>d = Average Daily Demand</span>
-                <span className="text-slate-500">From ML Model</span>
+                <span>d = Average daily forecast</span>
+                <span className="text-slate-500">Selected model</span>
               </div>
               <div className="flex justify-between">
-                <span>L = Supplier Lead Time</span>
-                <span className="text-slate-500">ERP Metric</span>
+                <span>&sigma; = Forecast error</span>
+                <span className="text-slate-500">Backtest RMSE</span>
               </div>
               <div className="flex justify-between">
-                <span>Z = Service Level Factor</span>
+                <span>L &plusmn; &sigma;<sub>L</sub> = Lead time</span>
+                <span className="text-slate-500">Supplier data</span>
+              </div>
+              <div className="flex justify-between">
+                <span>z = Service level factor</span>
                 <span className="text-slate-500">e.g., 95% = 1.645</span>
               </div>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-800 text-[10px] text-slate-500 italic">
-            * Mathematical formula to be executed in Python/NumPy workers.
+            * Order-up-to S = D(R + L) + SS(R + L); order &lceil;S &minus; (on hand + on order)&rceil; at each review.
           </div>
         </div>
       </div>
@@ -145,7 +162,7 @@ export function InventoryHealthSection() {
               SKU Inventory Health Diagnostics
             </h3>
             <p className="text-xs text-slate-400">
-              Simulated telemetry illustrating safety stock delta and suggested reorder quantities
+              Invented example rows, not computed from any data
             </p>
           </div>
           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">
@@ -163,7 +180,7 @@ export function InventoryHealthSection() {
                 <th className="py-2.5 px-3 text-right">DOI (Days)</th>
                 <th className="py-2.5 px-3 text-right">Safety Stock</th>
                 <th className="py-2.5 px-3 text-center">Status</th>
-                <th className="py-2.5 px-3 text-right">Planned Action</th>
+                <th className="py-2.5 px-3 text-right">Example Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-medium">

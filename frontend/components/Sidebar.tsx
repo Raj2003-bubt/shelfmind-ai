@@ -54,7 +54,7 @@ const navItems: NavItem[] = [
   {
     key: "inventory",
     label: "Inventory Health",
-    badge: "Planned",
+    badge: isDemoMode() ? "Demo" : "Live API",
     icon: InventoryIcon,
   },
   {
@@ -192,7 +192,7 @@ export function Sidebar({
             <p className="text-[11px] text-slate-400 leading-relaxed">
               {isDemoMode()
                 ? "No backend, POS feed, database or inference model is attached. All figures are static illustrations."
-                : "Sales Analytics and Demand Forecasting read the configured API and label every result with its data source. Inventory and Transfers still show synthetic illustrations."}
+                : "Sales Analytics, Demand Forecasting and Inventory Health read the configured API and label every result with its data source. Stock Transfers still shows a synthetic illustration."}
             </p>
           </div>
         </div>
