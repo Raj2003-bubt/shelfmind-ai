@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AlertTriangleIcon, AnalyticsIcon, RefreshIcon } from "../Icons";
+import { AnalyticsIcon, RefreshIcon } from "../Icons";
+import { DataSourceBadge, Kpi, Notice, Panel, SELECT_CLS, Segmented, StatusCard } from "./ui";
 import {
   type DataScope,
   type FilterOptions,
@@ -47,153 +48,32 @@ function errorText(err: unknown): string {
 function DataSourceBanner({ scope }: { scope: DataScope }) {
   if (scope.data_source === "synthetic") {
     return (
-      <div
-        role="note"
-        className="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-200"
-      >
-        <AlertTriangleIcon className="w-5 h-5 flex-shrink-0 text-amber-400 mt-0.5" />
-        <div className="text-xs leading-relaxed">
-          <p className="font-bold text-amber-300 tracking-wide">SYNTHETIC DATA</p>
-          <p>
-            Every figure below is computed from generated sample data (
-            {fmtInt(scope.synthetic_records)} records), not from real sales. The calculations are
-            real; the business results are not. Do not use them for decisions.
-          </p>
-        </div>
-      </div>
+      <Notice title="SYNTHETIC DATA" tone="amber">
+        <p>
+          Every figure below is computed from generated sample data ({fmtInt(scope.synthetic_records)} records), not
+          from real sales. The calculations are real; the business results are not. Do not use them for decisions.
+        </p>
+      </Notice>
     );
   }
   if (scope.data_source === "mixed") {
     return (
-      <div
-        role="note"
-        className="flex items-start gap-3 p-4 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-200"
-      >
-        <AlertTriangleIcon className="w-5 h-5 flex-shrink-0 text-rose-400 mt-0.5" />
-        <div className="text-xs leading-relaxed">
-          <p className="font-bold text-rose-300 tracking-wide">MIXED DATA SOURCES</p>
-          <p>
-            This period combines {fmtInt(scope.real_records)} imported records with{" "}
-            {fmtInt(scope.synthetic_records)} synthetic records
-            {scope.unknown_source_records > 0
-              ? ` and ${fmtInt(scope.unknown_source_records)} of unknown origin`
-              : ""}
-            . Totals are not reliable business figures until the synthetic rows are removed.
-          </p>
-        </div>
-      </div>
+      <Notice title="MIXED DATA SOURCES" tone="rose">
+        <p>
+          This period combines {fmtInt(scope.real_records)} imported records with {fmtInt(scope.synthetic_records)}{" "}
+          synthetic records
+          {scope.unknown_source_records > 0 ? ` and ${fmtInt(scope.unknown_source_records)} of unknown origin` : ""}.
+          Totals are not reliable business figures until the synthetic rows are removed.
+        </p>
+      </Notice>
     );
   }
   return null;
 }
 
-function DataSourceBadge({ scope }: { scope: DataScope }) {
-  const styles: Record<DataScope["data_source"], [string, string]> = {
-    synthetic: ["SYNTHETIC DATA", "bg-amber-500/15 text-amber-300 border-amber-500/40"],
-    mixed: ["MIXED: REAL + SYNTHETIC", "bg-rose-500/15 text-rose-300 border-rose-500/40"],
-    real: ["IMPORTED DATA", "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"],
-    none: ["NO DATA IN PERIOD", "bg-slate-700/40 text-slate-300 border-slate-600"],
-  };
-  const [label, cls] = styles[scope.data_source];
-  return (
-    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${cls}`}>{label}</span>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Small building blocks                                               */
 /* ------------------------------------------------------------------ */
-
-function Panel({
-  title,
-  subtitle,
-  children,
-  aside,
-}: {
-  title: string;
-  subtitle?: string;
-  children: React.ReactNode;
-  aside?: React.ReactNode;
-}) {
-  return (
-    <section className="p-5 sm:p-6 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-sm space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-bold text-slate-100">{title}</h3>
-          {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
-        </div>
-        {aside}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function Kpi({
-  label,
-  value,
-  change,
-  hint,
-}: {
-  label: string;
-  value: string;
-  change?: number | null;
-  hint?: string;
-}) {
-  const changeCls =
-    change === null || change === undefined
-      ? "text-slate-500"
-      : change > 0
-        ? "text-emerald-400"
-        : change < 0
-          ? "text-rose-400"
-          : "text-slate-400";
-  return (
-    <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
-      <p className="mt-1 text-xl font-bold text-slate-100 tabular-nums">{value}</p>
-      {change !== undefined && (
-        <p className={`text-xs font-semibold tabular-nums ${changeCls}`}>
-          {fmtPctChange(change)} <span className="font-normal text-slate-500">vs previous period</span>
-        </p>
-      )}
-      {hint && <p className="text-xs text-slate-500">{hint}</p>}
-    </div>
-  );
-}
-
-function Segmented<T extends string | number>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex items-center gap-1 p-1 rounded-xl bg-slate-950/80 border border-slate-800">
-      {options.map((o) => (
-        <button
-          key={String(o.value)}
-          type="button"
-          onClick={() => onChange(o.value)}
-          aria-pressed={value === o.value}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-            value === o.value ? "bg-indigo-600 text-white shadow-sm" : "text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-const SELECT_CLS =
-  "bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 
 function ShareBars({ items, emptyText }: { items: GroupPerformance[]; emptyText: string }) {
   if (items.length === 0) return <p className="text-xs text-slate-500">{emptyText}</p>;
@@ -560,7 +440,7 @@ export function LiveSalesAnalytics() {
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
                 LIVE API
               </span>
-              {scope && <DataSourceBadge scope={scope} />}
+              {scope && <DataSourceBadge source={scope.data_source} />}
             </div>
             <h2 className="text-xl font-bold text-slate-100">Sales Velocity &amp; Historical Demand Analytics</h2>
             <p className="text-xs text-slate-400 tabular-nums">
@@ -628,46 +508,6 @@ export function LiveSalesAnalytics() {
         </div>
       ) : (
         !reportError && <StatusCard text="Loading analytics…" spinning />
-      )}
-    </div>
-  );
-}
-
-function StatusCard({
-  text,
-  spinning,
-  actionLabel,
-  onAction,
-  tone = "neutral",
-}: {
-  text: string;
-  spinning?: boolean;
-  actionLabel?: string;
-  onAction?: () => void;
-  tone?: "neutral" | "error";
-}) {
-  return (
-    <div
-      role={tone === "error" ? "alert" : "status"}
-      className={`p-6 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm ${
-        tone === "error"
-          ? "bg-rose-500/10 border-rose-500/30 text-rose-200"
-          : "bg-slate-900/80 border-slate-800 text-slate-300"
-      }`}
-    >
-      <span className="flex items-center gap-2">
-        {spinning && <RefreshIcon className="w-4 h-4 animate-spin text-slate-400" />}
-        {tone === "error" && <AlertTriangleIcon className="w-4 h-4 text-rose-400" />}
-        {text}
-      </span>
-      {actionLabel && onAction && (
-        <button
-          type="button"
-          onClick={onAction}
-          className="px-3 py-1.5 rounded-lg border border-slate-600 text-xs text-slate-200 hover:bg-slate-800"
-        >
-          {actionLabel}
-        </button>
       )}
     </div>
   );

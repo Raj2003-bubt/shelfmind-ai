@@ -7,7 +7,9 @@
  * Every analytics response carries a `scope` describing exactly which data
  * it was computed from, including whether that data is synthetic.
  */
-import { getApiBaseUrl } from "./api";
+import { apiGet, type ParamValue } from "./http";
+
+export { ApiError } from "./http";
 
 export type DataSource = "none" | "synthetic" | "real" | "mixed";
 
@@ -187,66 +189,6 @@ export interface AnalyticsFilters {
   end?: string;
   stores?: string[];
   category?: string;
-}
-
-type ParamValue = string | number | string[] | undefined | null;
-
-/** Error carrying the HTTP status and the API's `detail` message. */
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number | null,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
-
-function buildUrl(base: string, path: string, params: Record<string, ParamValue>): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null || value === "") continue;
-    if (Array.isArray(value)) {
-      for (const v of value) search.append(key, v);
-    } else {
-      search.append(key, String(value));
-    }
-  }
-  const query = search.toString();
-  return `${base.replace(/\/+$/, "")}${path}${query ? `?${query}` : ""}`;
-}
-
-/** GET a JSON resource from the configured backend. */
-export async function apiGet<T>(
-  path: string,
-  params: Record<string, ParamValue> = {},
-  signal?: AbortSignal,
-): Promise<T> {
-  const base = getApiBaseUrl();
-  if (base === null) {
-    throw new ApiError("No backend configured (demo mode).", null);
-  }
-  let res: Response;
-  try {
-    res = await fetch(buildUrl(base, path, params), {
-      headers: { Accept: "application/json" },
-      signal,
-    });
-  } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") throw err;
-    throw new ApiError("The analytics API could not be reached.", null);
-  }
-  if (!res.ok) {
-    let detail = `Request failed with status ${res.status}.`;
-    try {
-      const body = await res.json();
-      if (typeof body?.detail === "string") detail = body.detail;
-    } catch {
-      // Non-JSON error body: keep the generic message.
-    }
-    throw new ApiError(detail, res.status);
-  }
-  return (await res.json()) as T;
 }
 
 function filterParams(f: AnalyticsFilters): Record<string, ParamValue> {

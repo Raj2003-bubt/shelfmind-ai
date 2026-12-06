@@ -2,11 +2,22 @@
 
 import React, { useState } from "react";
 import { ForecastIcon } from "./Icons";
+import { isDemoMode } from "../lib/api";
+import { LiveDemandForecasting } from "./forecast/LiveDemandForecasting";
 
+/**
+ * Demand Forecasting tab.
+ * - Backend configured: live runs from the forecasting API (models, backtests, intervals).
+ * - Demo mode: a static illustration, clearly labelled.
+ */
 export function DemandForecastingSection() {
+  return isDemoMode() ? <DemoDemandForecasting /> : <LiveDemandForecasting />;
+}
+
+function DemoDemandForecasting() {
   const [selectedModel, setSelectedModel] = useState<
-    "prophet" | "lightgbm" | "ensemble"
-  >("ensemble");
+    "holt_winters" | "gradient_boosting" | "per_series"
+  >("per_series");
   const [horizon, setHorizon] = useState<"7d" | "30d">("7d");
 
   /**
@@ -20,11 +31,11 @@ export function DemandForecastingSection() {
       : ["T-30 (Actuals)", "T-15 (Actuals)", "T-0 (Now)", "+10 Days", "+20 Days", "+30 Days"];
 
   const modelLabel =
-    selectedModel === "ensemble"
-      ? "Ensemble Blend (Planned)"
-      : selectedModel === "prophet"
-      ? "Prophet Candidate"
-      : "LightGBM Candidate";
+    selectedModel === "per_series"
+      ? "Best model per series"
+      : selectedModel === "holt_winters"
+      ? "Holt-Winters"
+      : "Gradient boosting";
 
   return (
     <div className="space-y-6">
@@ -33,19 +44,21 @@ export function DemandForecastingSection() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-              MODULE: AI DEMAND INFERENCE ENGINE
+              DEMO MODE — NO BACKEND CONFIGURED
             </span>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-400">
-              PIPELINE SPECIFICATION
+              STATIC ILLUSTRATION
             </span>
           </div>
           <h2 className="text-xl font-bold text-slate-100">
             Multi-Horizon Time-Series Forecasting
           </h2>
           <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-            Architected to produce probabilistic demand forecasts per SKU-store
-            pair with uncertainty intervals (P10, P50, P90) to prevent stockouts
-            while controlling overstock carrying costs.
+            The forecasting API backtests seven models per store × SKU and
+            forecasts daily units with an empirical 80% interval. No backend is
+            connected here, so the chart and table below are a static
+            illustration, not model output. Set NEXT_PUBLIC_API_URL to run real
+            forecasts.
           </p>
         </div>
 
@@ -81,25 +94,21 @@ export function DemandForecastingSection() {
 
           {/* Model Candidate Selector */}
           <label htmlFor="model-candidate-select" className="sr-only">
-            Select Planned Model Candidate (no model is currently trained or deployed)
+            Model shown in the illustration (no model runs in demo mode)
           </label>
           <select
             id="model-candidate-select"
             value={selectedModel}
             onChange={(e) =>
               setSelectedModel(
-                e.target.value as "prophet" | "lightgbm" | "ensemble"
+                e.target.value as "holt_winters" | "gradient_boosting" | "per_series"
               )
             }
             className="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
-            <option value="ensemble">
-              Planned: Ensemble (Prophet + LightGBM)
-            </option>
-            <option value="prophet">Planned: Prophet (Univariate + Seasonality)</option>
-            <option value="lightgbm">
-              Planned: LightGBM (Multi-variate Features)
-            </option>
+            <option value="per_series">Illustration: best model per series</option>
+            <option value="holt_winters">Illustration: Holt-Winters</option>
+            <option value="gradient_boosting">Illustration: Gradient boosting</option>
           </select>
         </div>
       </div>
@@ -231,17 +240,17 @@ export function DemandForecastingSection() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
           <div>
             <h3 className="text-base font-bold text-slate-100">
-              SKU Forecast Pipeline Specification
+              SKU Forecast Table (Illustration)
             </h3>
             <p className="text-xs text-slate-400">
-              Planned schema mapping for the FastAPI prediction endpoint:{" "}
+              With a backend connected, rows come from{" "}
               <code className="text-indigo-300 font-mono">
-                POST /api/v1/forecast/predict
+                GET /api/v1/forecast/runs/&#123;id&#125;/series
               </code>
             </p>
           </div>
           <span className="text-[11px] font-mono text-slate-500">
-            Payload: {"{ sku_id, store_id, horizon_days }"}
+            Static example rows
           </span>
         </div>
 
@@ -273,7 +282,7 @@ export function DemandForecastingSection() {
                   </span>
                 </td>
                 <td className="py-3 px-3 text-center font-mono text-slate-400">
-                  Prophet (Planned)
+                  Holt-Winters (example)
                 </td>
               </tr>
               <tr className="hover:bg-slate-800/30">
@@ -291,7 +300,7 @@ export function DemandForecastingSection() {
                   </span>
                 </td>
                 <td className="py-3 px-3 text-center font-mono text-slate-400">
-                  LightGBM (Planned)
+                  Gradient boosting (example)
                 </td>
               </tr>
               <tr className="hover:bg-slate-800/30">
@@ -309,13 +318,13 @@ export function DemandForecastingSection() {
                   </span>
                 </td>
                 <td className="py-3 px-3 text-center font-mono text-slate-400">
-                  Ensemble (Planned)
+                  Croston SBA (example)
                 </td>
               </tr>
             </tbody>
           </table>
           <p className="text-[11px] text-slate-500 italic mt-2">
-            * All projected values are static synthetic examples. No model is trained or deployed.
+            * All values are static synthetic examples, not model output.
           </p>
         </div>
       </div>

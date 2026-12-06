@@ -5,6 +5,36 @@ Newest entries first. Status words: **Verified** (tested and checked), **Complet
 
 ---
 
+## 2026-12-06 — Phase 4 (frontend): Live Demand Forecasting tab · Verified
+
+**Work completed**
+- `lib/forecast.ts` (typed client) and `lib/http.ts` (shared GET/POST helper; also used by the
+  analytics client; shows FastAPI validation messages).
+- Demand Forecasting tab with a backend configured: pick a recent run or start a new one (horizon
+  14/28/56/90 days, 3 backtest windows) with a progress note; KPIs (forecast units/day vs last 28 days
+  recorded, horizon total, lowest-WAPE model, out-of-fold interval coverage); recorded + forecast totals
+  chart; model leaderboard (WAPE, bias, MASE, skill vs seasonal naive, series chosen); store × SKU table
+  with store filter, search, sorting and paging; series detail with history, forecast, 80 % band and
+  every model's backtest scores; the run's notes.
+- **TRAINED ON SYNTHETIC DATA** notice (or a mixed-data warning) driven by the run's `data_source`.
+- Demo mode relabelled: no more "Prophet / LightGBM / ensemble (planned)" or the non-existent
+  `/forecast/predict` endpoint; the illustration names the implemented models and says it is static.
+  Overview card and roadmap, header subtitle, sidebar badge/note and footer updated to match.
+- Shared UI pieces moved to `components/analytics/ui.tsx`.
+
+**Checks:** `eslint` clean; `tsc --noEmit` clean; `next build` succeeds (demo build: both live tabs show
+"Demo", no "Live API" text, no Prophet claim). In the browser against the dev database: run #2 (90 days)
+showed the same leaderboard as the API; series detail, paging and filters worked; "Run new forecast"
+(28 days) created run #3 in about 10 s and switched to it. Run #3 reproduced run #1 exactly (22,043
+forecast units, best WAPE 32.4 %, coverage 76 %). Sales Analytics still showed the verified totals after
+the refactor.
+
+**Known limitations:** a run blocks the request for 10–15 s (no background jobs yet); no way to delete
+old runs from the UI; chart tooltips are native browser tooltips; the backend has no authentication, so
+the "Run new forecast" button must only be exposed on a local or private deployment.
+
+---
+
 ## 2026-12-06 — Phase 4 (backend): Demand forecasting API · Verified
 
 **Work completed**

@@ -116,15 +116,15 @@ export function OverviewSection({ onNavigate }: OverviewSectionProps) {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-black text-slate-100">
-              7d / 30d
+              7–90 d
             </span>
-            <span className="text-xs font-semibold text-sky-400">Prophet/LGBM</span>
+            <span className="text-xs font-semibold text-sky-400">7 models</span>
           </div>
           <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-400">
             <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-400">
-              PLANNED
+              BACKTESTED
             </span>
-            <span>Confidence interval P10-P90</span>
+            <span>Empirical 80% intervals (API)</span>
           </div>
         </div>
 
@@ -302,17 +302,15 @@ export function OverviewSection({ onNavigate }: OverviewSectionProps) {
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="p-1 rounded-full bg-slate-800 text-slate-500 mt-0.5">
-                  <span className="block w-4 h-4 rounded-full border border-slate-600 text-center text-[10px] leading-3">
-                    2
-                  </span>
+                <div className="p-1 rounded-full bg-emerald-500/10 text-emerald-400 mt-0.5">
+                  <CheckCircleIcon className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-300">
-                    Phase 2: ML Demand Models
+                  <h4 className="text-xs font-bold text-slate-200">
+                    Data, Analytics &amp; Forecasting
                   </h4>
-                  <p className="text-[11px] text-slate-500 leading-relaxed">
-                    Prophet / LightGBM time-series forecasting per store-SKU.
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    PostgreSQL ingestion, sales analytics, backtested store × SKU forecasts (API).
                   </p>
                 </div>
               </div>

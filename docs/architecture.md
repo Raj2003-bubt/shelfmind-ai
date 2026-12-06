@@ -61,7 +61,12 @@ The dashboard is a **single-page application under `/`**. All five sections (Ove
 | `components/analytics/LiveSalesAnalytics.tsx` | Live analytics: filters, KPIs, ABC, product table, store/category shares, seasonality, promotion; data-source banner |
 | `components/analytics/SalesTrendChart.tsx` | Dependency-free SVG chart; gaps for days without records, partial buckets drawn lighter |
 | `lib/analytics.ts` | Typed client for `/api/v1/analytics/sales/*`, `/data/summary`, `/stores`, `/categories` |
-| `components/DemandForecastingSection.tsx` | Forecast envelope illustration; model candidates labelled as planned |
+| `lib/forecast.ts` | Typed client for `/api/v1/forecast/*` |
+| `lib/http.ts` | Shared JSON GET/POST helper with API error messages |
+| `components/forecast/LiveDemandForecasting.tsx` | Live forecasting: run picker, new run, KPIs, leaderboard, series table and detail |
+| `components/forecast/ForecastChart.tsx` | SVG chart: recorded history, forecast, interval band |
+| `components/analytics/ui.tsx` | Shared building blocks (data-source badge, notices, panels, KPI cards) |
+| `components/DemandForecastingSection.tsx` | Chooses the live forecasting view (API configured) or the labelled static illustration |
 | `components/InventoryHealthSection.tsx` | Inventory health metrics (synthetic) |
 | `components/StockTransfersSection.tsx` | Lateral transfer queue (3 of 6 sample rows shown) |
 | `lib/api.ts` | `getApiBaseUrl()` — reads `NEXT_PUBLIC_API_URL`; returns null in demo mode |

@@ -2,7 +2,7 @@
 
 > **AI-Powered Retail Demand Forecasting and Inventory Optimization Platform**
 >
-> ⚠️ **Status: v0.4.0 — PostgreSQL database, data ingestion (Phase 2), sales analytics (Phase 3) and demand forecasting API with backtesting (Phase 4) are working. The Sales Analytics tab shows live API results when a backend is configured. No authentication yet. Forecast accuracy has only been measured on synthetic data.**
+> ⚠️ **Status: v0.4.0 — PostgreSQL database, data ingestion (Phase 2), sales analytics (Phase 3) and demand forecasting API with backtesting (Phase 4) are working. The Sales Analytics and Demand Forecasting tabs use the live API when a backend is configured. No authentication yet. Forecast accuracy has only been measured on synthetic data.**
 
 ShelfMind AI is a professional portfolio project demonstrating a production-grade monorepo architecture for a retail intelligence platform. It pairs a Next.js dashboard with a Python/FastAPI backend, structured for future integration of time-series forecasting, inventory optimization, and multi-location stock management.
 
@@ -130,7 +130,7 @@ The dashboard is a **single-page application (SPA) under `/`**. Navigation betwe
 |-----|---------|--------|
 | Overview | KPI cards, risk summary | Prototype |
 | Sales Analytics | KPIs, units trend with moving average, ABC/velocity/XYZ/trend per SKU, store and category shares, weekday pattern, promotion comparison; period, granularity, store and category filters | **Live API** when `NEXT_PUBLIC_API_URL` is set (every view labelled with its data source); static synthetic illustration in demo mode |
-| Demand Forecasting | Probabilistic forecast envelope | Synthetic illustration |
+| Demand Forecasting | Run forecasts (7–90 days), model leaderboard, totals chart, per store × SKU table, series detail with 80% interval and per-model backtest scores | **Live API** when `NEXT_PUBLIC_API_URL` is set (synthetic training data flagged); static illustration in demo mode |
 | Inventory Health | Safety stock, DOI matrix | Synthetic demo |
 | Stock Transfers | Lateral rebalancing queue | Synthetic demo |
 
