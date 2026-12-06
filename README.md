@@ -2,7 +2,7 @@
 
 > **AI-Powered Retail Demand Forecasting and Inventory Optimization Platform**
 >
-> ⚠️ **Status: v0.2.0 — PostgreSQL database and data ingestion are working (Phase 2). No ML models, no analytics endpoints and no authentication yet. The dashboard still shows synthetic demo data.**
+> ⚠️ **Status: v0.2.0 — PostgreSQL database, data ingestion (Phase 2) and sales analytics API (Phase 3) are working. No ML models and no authentication yet. The dashboard still shows synthetic demo data.**
 
 ShelfMind AI is a professional portfolio project demonstrating a production-grade monorepo architecture for a retail intelligence platform. It pairs a Next.js dashboard with a Python/FastAPI backend, structured for future integration of time-series forecasting, inventory optimization, and multi-location stock management.
 
@@ -23,6 +23,7 @@ shelfmind-ai/
 │   │   ├── db/               Engine, sessions, declarative base
 │   │   ├── models/           ORM models (master data, sales, inventory, imports)
 │   │   ├── ingestion/        CSV/XLSX readers, row validation, import service
+│   │   ├── analytics/        Sales analytics: filters, statistics, aggregation
 │   │   └── routers/          /health, /api/v1/imports, /api/v1 master data
 │   ├── migrations/           Alembic migrations
 │   ├── scripts/              Synthetic dataset generator and loader
@@ -31,6 +32,7 @@ shelfmind-ai/
 │   ├── architecture.md       System design & ADRs
 │   ├── database-schema.md    Tables, constraints, migrations
 │   ├── api-reference.md      Endpoints, import columns, validation rules
+│   ├── analytics-methodology.md  How every analytics figure is calculated
 │   └── development-log.md    Milestones and verification results
 ├── .gitignore
 └── README.md
@@ -178,7 +180,8 @@ npm.cmd run build
 | `GET` | `/docs` | Swagger UI | ✅ Live |
 | `GET` | `/redoc` | ReDoc documentation | ✅ Live |
 | `POST` | `/api/v1/forecast/predict` | SKU demand forecast | 🔲 Planned |
-| `GET` | `/api/v1/analytics/*` | Sales analytics | 🔲 Planned |
+| `GET` | `/api/v1/analytics/sales/*` | Summary, time series, SKU (ABC/velocity/trend), store, category, seasonality | ✅ Live |
+| `POST` | `/api/v1/forecast/*` | Demand forecasting | 🔲 Planned |
 
 Full details: [docs/api-reference.md](docs/api-reference.md). **There is no authentication yet** —
 do not expose the backend publicly.
@@ -211,7 +214,7 @@ Backend variables live in git-ignored `backend/.env`; see `backend/.env.example`
 - 🤖 **Demand Forecasting** — Time-series models (Prophet / LightGBM / Ensemble) per SKU
 - 📦 **Inventory Optimization** — Reorder point & safety stock calculation
 - 🔄 **Stock Transfers** — Multi-location redistribution recommendations
-- 📊 **Sales Analytics** — Real historical trend analysis and anomaly detection
+- 📊 **Sales Analytics dashboard** — connect the Sales Analytics tab to the live API; anomaly detection
 - 🔐 **Authentication** — Role-based access (store manager, analyst, admin)
 - 🏪 **Store Filtering** — Live per-store data filtering (dropdown currently disabled in prototype)
 

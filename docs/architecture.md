@@ -1,6 +1,6 @@
 # ShelfMind AI — System Architecture
 
-> **Stage:** v0.2.0 — Phase 2 (database and data ingestion)  
+> **Stage:** v0.3.0 — Phase 3 (sales analytics API)  
 > **Updated:** December 2026
 
 ---
@@ -82,7 +82,8 @@ The dashboard is a **single-page application under `/`**. All five sections (Ove
 Settings are read from `backend/.env` by `core/config.py`.
 
 **Current endpoints:** see [api-reference.md](api-reference.md) — `/health`, `/health/db`,
-`/api/v1/imports/*`, `/api/v1/stores`, `/api/v1/suppliers`, `/api/v1/products`, `/api/v1/data/summary`.
+`/api/v1/imports/*`, `/api/v1/stores`, `/api/v1/suppliers`, `/api/v1/products`, `/api/v1/data/summary`,
+`/api/v1/analytics/sales/*` (methodology: [analytics-methodology.md](analytics-methodology.md)).
 
 **Schema:** see [database-schema.md](database-schema.md).
 
@@ -204,3 +205,5 @@ Sales Data
 | ADR-009 | Every row carries `import_batch_id`; batches carry `is_synthetic` | Every figure is traceable to its source file; synthetic data can never be mixed up with real data |
 | ADR-010 | Valid rows saved, invalid rows reported (not all-or-nothing per file) | Real exports usually contain a few bad rows; users get a precise error list instead of a blanket rejection. File-level problems still reject the whole file |
 | ADR-011 | Tests run on PostgreSQL when configured, SQLite otherwise | Production-like checks locally, while the suite still runs anywhere |
+| ADR-012 | Analytics computed on request: SQL aggregation + Python statistics | Always consistent with the latest import and fully traceable; fast enough at current scale. Revisit with materialised views for large catalogues |
+| ADR-013 | Missing store-days are "no data", not zero | Avoids inventing zeros that would bias averages and forecasts |

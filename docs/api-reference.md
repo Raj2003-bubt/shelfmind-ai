@@ -97,7 +97,33 @@ All stored errors for a batch. Query: `limit` (1–1000, default 200), `offset`.
 
 Paged responses have the shape `{"items": [...], "total": n, "limit": n, "offset": n}`.
 
+## Sales analytics — `/api/v1/analytics/sales`
+
+Methodology and formulas: [analytics-methodology.md](analytics-methodology.md).
+
+Common query parameters (all optional):
+
+| Name | Meaning |
+|---|---|
+| `start`, `end` | Inclusive dates (`YYYY-MM-DD`). Default: the 90 days ending on the latest day with data |
+| `store` | Store code; repeat for several (`?store=S001&store=S002`) |
+| `sku` | SKU; repeat for several |
+| `category` | Category name, case-insensitive |
+
+Unknown codes, `start > end`, or a period over 1,098 days return **422**.
+Every response has a `scope` object: period, filters, `records`, `synthetic_records`, `real_records`,
+`unknown_source_records`, `data_source` (`none` / `synthetic` / `real` / `mixed`).
+
+| Method | Path | Extra query | Returns |
+|---|---|---|---|
+| GET | `/summary` | — | Units, revenue, active SKUs/stores, avg daily units, promo share; previous equal-length period and % change |
+| GET | `/timeseries` | `granularity` = `day`/`week`/`month`, `ma_window` (2–90, default 7) | Buckets with units, revenue, promo units, days with data, `is_partial`; SMA and EMA at day level |
+| GET | `/by-product` | `abc_metric` = `revenue`/`units`, `a_threshold` (0.80), `b_threshold` (0.95), `sort` = `rank`/`units`/`revenue`/`sku`/`trend`, `abc_class`, `velocity`, `limit`, `offset` | Per SKU: units, revenue, shares, velocity and class, ABC class, CV and XYZ class, trend; plus an ABC summary |
+| GET | `/by-store` | — | Per store: units, revenue, shares, avg daily units, SKUs sold |
+| GET | `/by-category` | — | Same, per category |
+| GET | `/seasonality` | — | Weekday and month indices, month-coverage note, promotion comparison |
+
 ## Planned endpoints (not implemented)
 
-`/api/v1/analytics/*` (Phase 3), `/api/v1/forecast/*` (Phase 4), `/api/v1/inventory/*` optimisation
+`/api/v1/forecast/*` (Phase 4), `/api/v1/inventory/*` optimisation
 (Phase 5), `/api/v1/transfers/*` (Phase 6), `/api/v1/auth/*` (Phase 9), `/api/v1/reports/*`.

@@ -5,6 +5,29 @@ Newest entries first. Status words: **Verified** (tested and checked), **Complet
 
 ---
 
+## 2026-12-06 — Phase 3 (backend): Sales analytics API · Verified
+
+**Work completed**
+- `app/analytics/`: filter resolution with defaults and validation, data-provenance `scope` on every
+  response, pure statistics module (SMA, EMA, ABC, velocity terciles, CV/XYZ, OLS trend).
+- Endpoints under `/api/v1/analytics/sales/`: `summary` (with previous-period comparison),
+  `timeseries` (day/week/month, partial-bucket flags, moving averages), `by-product` (ABC, velocity,
+  variability, trend, sorting/filtering), `by-store`, `by-category`, `seasonality` (weekday and
+  month indices, descriptive promotion comparison).
+- `docs/analytics-methodology.md` documents every formula and assumption.
+
+**Tests:** 69 passed on PostgreSQL; 68 passed + 1 skipped on SQLite. New: 14 unit tests for the
+statistics and 15 API tests against a hand-calculated dataset.
+
+**Manual verification:** with the API running on the synthetic dev data, units, revenue, record
+count, promotion share, per-store, per-category, per-SKU (store-filtered) and weekly totals all
+matched figures computed independently from the raw CSV files. Each endpoint answers in under 30 ms.
+
+**Known limitations:** stockout days understate true demand; statistics are computed per request
+(fine at current scale); the dashboard does not use these endpoints yet.
+
+---
+
 ## 2026-12-06 — Phase 2: Database and data ingestion · Verified
 
 **Work completed**
