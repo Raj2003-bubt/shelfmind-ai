@@ -1,6 +1,6 @@
 # ShelfMind AI — System Architecture
 
-> **Stage:** v0.3.0 — Phase 3 (sales analytics API)  
+> **Stage:** v0.4.0 — Phase 4 (demand forecasting API)  
 > **Updated:** December 2026
 
 ---
@@ -79,6 +79,8 @@ The dashboard is a **single-page application under `/`**. All five sections (Ove
 | Alembic | 1.x | Schema migrations |
 | PostgreSQL (psycopg 3) | 17 | Primary database |
 | openpyxl | 3.1 | XLSX ingestion |
+| NumPy | 2.5 | Statistical forecasting models |
+| scikit-learn | 1.9 | Gradient-boosting forecaster (`HistGradientBoostingRegressor`) |
 | Pytest | 8.x | Automated testing (PostgreSQL or SQLite) |
 
 **Layers:** `routers/` (HTTP) → `ingestion/service.py` (business rules) → `models/` (ORM) → PostgreSQL.
@@ -86,7 +88,8 @@ Settings are read from `backend/.env` by `core/config.py`.
 
 **Current endpoints:** see [api-reference.md](api-reference.md) — `/health`, `/health/db`,
 `/api/v1/imports/*`, `/api/v1/stores`, `/api/v1/suppliers`, `/api/v1/products`, `/api/v1/data/summary`,
-`/api/v1/analytics/sales/*` (methodology: [analytics-methodology.md](analytics-methodology.md)).
+`/api/v1/analytics/sales/*` (methodology: [analytics-methodology.md](analytics-methodology.md)),
+`/api/v1/forecast/*` (methodology: [forecasting-methodology.md](forecasting-methodology.md)).
 
 **Schema:** see [database-schema.md](database-schema.md).
 
@@ -119,21 +122,19 @@ CSV/XLSX upload → validation → PostgreSQL (stores, products, sales_records, 
 - Implemented: synchronous CSV/XLSX upload with row validation, duplicate detection and import history
 - Planned: POS/ERP connectors (Shopify, SAP), background processing for large files, transaction-level POS data
 
-### 4.2 ML Forecasting Service (Planned)
+### 4.2 Demand Forecasting (Implemented — Phase 4)
 
 ```
-Feature Store → Model Training → Model Registry → Inference API
+sales_records → dense store×SKU×day matrix → rolling-origin backtests (all models)
+             → per-series model choice → final forecast + empirical 80% interval
+             → forecast_runs / forecast_series / forecast_model_scores / forecast_points
 ```
 
-**Candidate models (not trained or deployed):**
-| Model | Use Case |
-|-------|---------|
-| Facebook Prophet | Seasonality-aware univariate forecasting |
-| LightGBM | Multi-variate, store-SKU cross-features |
-| LSTM (PyTorch) | Long-horizon sequence learning |
-| Ensemble | Weighted blend based on SKU-level MAPE |
-
-**Output (planned):** 7-day and 30-day demand forecasts per (store, SKU) pair with P10–P90 prediction intervals.
+- Implemented: naive, seasonal naive, 28-day moving average, weekday moving average, damped
+  Holt-Winters, Croston (SBA) and a global gradient-boosting model; MAE/RMSE/WAPE/bias/MASE; model
+  leaderboard; out-of-fold interval coverage. Details: [forecasting-methodology.md](forecasting-methodology.md).
+- Synchronous runs (≈ 9 s for 128 series); accuracy measured on synthetic data only.
+- Planned: promotion/price/holiday inputs, stockout-corrected demand, background jobs, model monitoring.
 
 ### 4.3 Inventory Optimization Engine (Planned)
 
@@ -214,3 +215,7 @@ Sales Data
 | ADR-013 | Missing store-days are "no data", not zero | Avoids inventing zeros that would bias averages and forecasts |
 | ADR-014 | Dashboard shows the API's `data_source` on every analytics view | Synthetic results can never be mistaken for business results; mixed sources get a separate warning |
 | ADR-015 | Analytics fetched client-side, no chart or data library | The dashboard is already a client component; plain `fetch` + SVG keeps the bundle small and avoids new dependencies |
+| ADR-016 | Forecast per store × SKU × day, every model backtested, best model chosen per series | Inventory and transfer decisions are per store; rolling-origin backtests give honest accuracy and make the choice of model evidence-based |
+| ADR-017 | Statistical models in NumPy plus one global gradient-boosting model; no Prophet/statsmodels | Transparent, testable formulas and two well-known dependencies; the global model shares information across series and works for any catalogue size |
+| ADR-018 | Empirical intervals from backtest residuals, with out-of-fold coverage reported | Distribution-free, and the stored coverage shows whether the intervals can be trusted |
+| ADR-019 | Forecast runs persisted (runs, series, scores, points) | Inventory optimisation (Phase 5) and the dashboard read saved forecasts; every run keeps its data provenance |

@@ -3,7 +3,7 @@
 > **Engine:** PostgreSQL 17 (development and production target). The same models also run on
 > SQLite, which the test suite can use when no PostgreSQL test database is configured.
 > **ORM / migrations:** SQLAlchemy 2.0 models in `backend/app/models/`, Alembic migrations in
-> `backend/migrations/`. Current head: `b7b4640876dc` (initial schema).
+> `backend/migrations/`. Current head: `59c837e21ed6` (forecast tables), after `b7b4640876dc` (initial schema).
 
 ## Entity overview
 
@@ -14,6 +14,10 @@ stores 1──*  sales_records        *──1 products
 stores 1──*  inventory_snapshots  *──1 products
 
 import_batches 1──* import_row_errors
+
+forecast_runs 1──* forecast_series 1──* forecast_points
+                     forecast_series 1──* forecast_model_scores
+                     forecast_series *──1 stores, products
 import_batches 1──* (stores | suppliers | products | sales_records | inventory_snapshots).import_batch_id
 ```
 
@@ -107,6 +111,34 @@ One row per upload attempt, including rejected files.
 Per-row problems for a batch (first 1,000 stored per batch): `row_number` (spreadsheet row, header = 1),
 `column`, `error_code`, `message`, `raw_value` (truncated to 200 chars). Deleted with the batch (`CASCADE`).
 
+### `forecast_runs`
+One row per forecast request (`POST /api/v1/forecast/runs`), including failed runs.
+
+| Column | Notes |
+|---|---|
+| status | `running` → `completed` / `failed` |
+| horizon_days, backtest_folds_requested, backtest_folds | request and folds actually used |
+| models, filters | JSON: models requested; store codes, SKUs, category |
+| history_start, history_end, forecast_start, forecast_end | data used and days forecast |
+| records, synthetic_records, real_records, unknown_source_records, data_source | provenance of the training data |
+| series_count, interval_level, interval_coverage, gbm_trained | results |
+| message, created_at, finished_at, duration_ms | |
+
+### `forecast_series`
+One row per store × SKU in a run: `selected_model`, `selection_reason` (`backtest` /
+`insufficient_history` / `gbm_unavailable`), `observed_days`, `intermittent`, `history_mean_28`,
+`forecast_total`, `has_interval`, and the selected model's backtest `mae`, `wape`, `bias`, `mase`.
+Unique `(run_id, store_id, product_id)`; deleted with the run (`CASCADE`).
+
+### `forecast_model_scores`
+Backtest accuracy of every evaluated model for a series: `n_points`, error sums (`abs_error`,
+`sq_error`, `error`, `actual`, so pooled metrics can be recomputed exactly) and `mae`, `rmse`, `wape`,
+`bias`, `mase`. Unique `(series_id, model)`.
+
+### `forecast_points`
+`forecast_date`, `forecast` (expected units), `lower`, `upper` (80 % empirical interval; null when the
+series had too few backtest residuals). Unique `(series_id, forecast_date)`.
+
 ## Migrations
 
 ```powershell
@@ -124,4 +156,4 @@ models, and downgrades back to empty.
 ## Planned tables (not yet implemented)
 
 `users`, `roles` (Phase 9), `purchase_orders`, `stock_movements`, `stock_transfers` (Phases 5–6),
-`forecast_runs`, `forecast_results` (Phase 4), `audit_logs` (Phase 9).
+`audit_logs` (Phase 9).

@@ -124,7 +124,35 @@ Every response has a `scope` object: period, filters, `records`, `synthetic_reco
 | GET | `/by-category` | — | Same, per category |
 | GET | `/seasonality` | — | Weekday and month indices, month-coverage note, promotion comparison |
 
+## Demand forecasting — `/api/v1/forecast`
+
+Methodology, models and accuracy definitions: [forecasting-methodology.md](forecasting-methodology.md).
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/models` | The seven available models with descriptions |
+| POST | `/runs` | Train, backtest and forecast. **Synchronous** (≈ 9 s for 128 series). Returns **201** with the run detail |
+| GET | `/runs` | Run history, newest first. Query: `status`, `limit` (≤ 200), `offset` |
+| GET | `/runs/{id}` | Run detail: data provenance, model leaderboard, selected-model accuracy, interval coverage, notes |
+| GET | `/runs/{id}/series` | Forecast per store × SKU. Query: `store`, `sku`, `category`, `model`, `search`, `sort` = `forecast`/`wape`/`sku`/`store`, `limit` (≤ 500), `offset` |
+| GET | `/runs/{id}/series/{series_id}` | Recorded history (`history_days`, default 56; null = no record), daily forecast with 80 % interval, every model's backtest scores |
+| GET | `/runs/{id}/totals` | Recorded and forecast units per day summed over the run's series (`history_days`, default 56) |
+
+`POST /runs` body (all optional):
+
+```json
+{"horizon_days": 28, "backtest_folds": 3, "store_codes": [], "skus": [], "category": null,
+ "models": ["naive", "seasonal_naive", "moving_average", "seasonal_moving_average",
+            "holt_winters", "croston_sba", "gradient_boosting"]}
+```
+
+`horizon_days` 7–90; `backtest_folds` 1–6 (fewer are used if the history is too short, and `message`
+says so). **422**: unknown store/SKU/category/model, no matching sales, fewer than 56 days of history,
+or more than 5,000 series. Run endpoints return **404** for an unknown run and **409** when the run did
+not complete. Every run records whether its training data was synthetic (`data_source`) and adds a note
+when it was.
+
 ## Planned endpoints (not implemented)
 
-`/api/v1/forecast/*` (Phase 4), `/api/v1/inventory/*` optimisation
+`/api/v1/inventory/*` optimisation
 (Phase 5), `/api/v1/transfers/*` (Phase 6), `/api/v1/auth/*` (Phase 9), `/api/v1/reports/*`.

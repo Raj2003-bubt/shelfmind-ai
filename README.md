@@ -2,7 +2,7 @@
 
 > **AI-Powered Retail Demand Forecasting and Inventory Optimization Platform**
 >
-> ⚠️ **Status: v0.2.0 — PostgreSQL database, data ingestion (Phase 2) and sales analytics API (Phase 3) are working. The Sales Analytics tab shows live API results when a backend is configured. No ML models and no authentication yet; the other tabs still show synthetic illustrations.**
+> ⚠️ **Status: v0.4.0 — PostgreSQL database, data ingestion (Phase 2), sales analytics (Phase 3) and demand forecasting API with backtesting (Phase 4) are working. The Sales Analytics tab shows live API results when a backend is configured. No authentication yet. Forecast accuracy has only been measured on synthetic data.**
 
 ShelfMind AI is a professional portfolio project demonstrating a production-grade monorepo architecture for a retail intelligence platform. It pairs a Next.js dashboard with a Python/FastAPI backend, structured for future integration of time-series forecasting, inventory optimization, and multi-location stock management.
 
@@ -180,7 +180,9 @@ npm.cmd run build
 | `GET` | `/docs` | Swagger UI | ✅ Live |
 | `GET` | `/redoc` | ReDoc documentation | ✅ Live |
 | `GET` | `/api/v1/analytics/sales/*` | Summary, time series, SKU (ABC/velocity/trend), store, category, seasonality | ✅ Live |
-| `POST` | `/api/v1/forecast/*` | Demand forecasting | 🔲 Planned |
+| `GET` | `/api/v1/forecast/models` | Available forecasting models | ✅ Live |
+| `POST` | `/api/v1/forecast/runs` | Train, backtest and forecast (store × SKU × day) | ✅ Live |
+| `GET` | `/api/v1/forecast/runs/*` | Run history, leaderboard, per-series forecasts with intervals, totals | ✅ Live |
 
 Full details: [docs/api-reference.md](docs/api-reference.md). **There is no authentication yet** —
 do not expose the backend publicly.
@@ -210,7 +212,7 @@ Backend variables live in git-ignored `backend/.env`; see `backend/.env.example`
 
 ## Planned Features (Not Yet Implemented)
 
-- 🤖 **Demand Forecasting** — Time-series models (Prophet / LightGBM / Ensemble) per SKU
+- 🤖 **Forecasting extensions** — promotion/price/holiday inputs, stockout-corrected demand, background jobs
 - 📦 **Inventory Optimization** — Reorder point & safety stock calculation
 - 🔄 **Stock Transfers** — Multi-location redistribution recommendations
 - 📊 **Sales anomaly detection** — flag unusual days and SKUs

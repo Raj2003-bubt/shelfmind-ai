@@ -5,6 +5,36 @@ Newest entries first. Status words: **Verified** (tested and checked), **Complet
 
 ---
 
+## 2026-12-06 — Phase 4 (backend): Demand forecasting API · Verified
+
+**Work completed**
+- `app/forecasting/`: six statistical models in NumPy (naive, seasonal naive, 28-day moving average,
+  weekday moving average, damped Holt-Winters with weekly seasonality, Croston SBA) and a global
+  gradient-boosting model (scikit-learn, Poisson loss, direct multi-horizon, origin-only features).
+- Engine: rolling-origin backtests, MAE/RMSE/WAPE/bias/MASE per series and model, best model per
+  series, 80 % empirical intervals from backtest residuals, out-of-fold interval coverage.
+- Tables `forecast_runs`, `forecast_series`, `forecast_model_scores`, `forecast_points` (migration
+  `59c837e21ed6`, additive, applied to the dev database; `alembic check` clean).
+- API `/api/v1/forecast`: models, create run (synchronous), run history, run detail with leaderboard
+  and notes, per-series list, series detail (history + forecast + scores), totals.
+- Each run stores its data provenance and adds a note when trained on synthetic data.
+- `docs/forecasting-methodology.md`. New dependencies: numpy 2.5.5, scikit-learn 1.9.1.
+
+**Tests:** 97 passed on PostgreSQL; 96 passed + 1 skipped on SQLite. New: 17 model/engine unit
+tests (hand-calculated Croston and backtest metrics, weekday alignment, a no-look-ahead test for the
+gradient-boosting training set) and 12 API tests.
+
+**Manual verification (dev database, synthetic data):** 28-day run over 128 series in 9.0 s; 90-day
+run in 12.1 s. Leaderboard (28 days): gradient boosting WAPE 0.324, Holt-Winters 0.334, seasonal naive
+0.434; 80 % intervals covered 76 % out of fold. The seasonal-naive backtest for S001 / SKU-0001
+(82 points, MAE 8.5366, WAPE 0.2772, bias +0.0475) matched an independent computation from the raw CSV.
+
+**Known limitations:** forecasts are of recorded sales (stockouts not corrected); no promotion or
+holiday inputs; intervals do not widen with the horizon and were slightly narrow (76–78 % vs 80 %);
+runs are synchronous; accuracy is measured on synthetic data only.
+
+---
+
 ## 2026-12-06 — Phase 3 (frontend): Live Sales Analytics tab · Verified
 
 **Work completed**
