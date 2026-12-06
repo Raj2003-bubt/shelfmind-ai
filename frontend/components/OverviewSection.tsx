@@ -28,7 +28,7 @@ export function OverviewSection({ onNavigate }: OverviewSectionProps) {
               ShelfMind AI Command Center
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
-              Real-time architectural foundation connecting our Next.js frontend with FastAPI microservices. ML demand forecasting algorithms and operational PostgreSQL storage are scheduled for subsequent iterations.
+              Foundation prototype: the Next.js dashboard can check the FastAPI health endpoint, and every metric on this page is synthetic demo data. ML demand forecasting algorithms and operational PostgreSQL storage are scheduled for subsequent iterations.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -338,7 +338,7 @@ export function OverviewSection({ onNavigate }: OverviewSectionProps) {
           <div className="mt-6 pt-4 border-t border-slate-800">
             <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px] text-slate-400">
               <span className="font-semibold text-slate-300">Design Contract: </span>
-              Production-ready foundation with strict separation of concerns and zero synthetic operational claims.
+              Foundation prototype: all operational figures shown here are synthetic demo values, not live business results.
             </div>
           </div>
         </div>

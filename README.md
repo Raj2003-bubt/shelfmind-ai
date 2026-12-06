@@ -12,7 +12,7 @@ ShelfMind AI is a professional portfolio project demonstrating a production-grad
 
 ```
 shelfmind-ai/
-├── frontend/          Next.js 15 · TypeScript · Tailwind CSS · App Router
+├── frontend/          Next.js 16 · TypeScript · Tailwind CSS v4 · App Router
 │   ├── app/           App Router root (single-page dashboard at "/")
 │   ├── components/    Dashboard sections and UI components
 │   └── lib/           Utilities: api.ts, syntheticData.ts

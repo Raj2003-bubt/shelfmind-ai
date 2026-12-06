@@ -1,7 +1,7 @@
 # ShelfMind AI — System Architecture
 
 > **Stage:** Foundation Prototype (v0.1.0)  
-> **Updated:** November 2026
+> **Updated:** December 2026
 
 ---
 
@@ -39,9 +39,9 @@ ShelfMind AI is designed as a multi-tier SaaS platform that ingests retail sales
 
 | Technology | Version | Purpose |
 |------------|---------|---------|
-| Next.js (App Router) | 15.x | File-based routing, React Server Components |
+| Next.js (App Router) | 16.4.x | File-based routing, React Server Components |
 | TypeScript | 5.x | Type safety across all components |
-| Tailwind CSS | 3.x | Utility-first styling, responsive design |
+| Tailwind CSS | 4.3.x | Utility-first styling, responsive design |
 | ESLint | 9.x | Static analysis and code quality |
 
 **Routing:**  
@@ -54,7 +54,7 @@ The dashboard is a **single-page application under `/`**. All five sections (Ove
 | File | Purpose |
 |------|---------|
 | `app/page.tsx` | Root dashboard; holds `currentTab` and `isMobileOpen` state |
-| `app/layout.tsx` | HTML shell, font loading, global metadata |
+| `app/layout.tsx` | HTML shell and global metadata (no custom fonts loaded yet) |
 | `components/Header.tsx` | Sticky header; environment-aware backend status (demo/checking/connected/offline) |
 | `components/Sidebar.tsx` | Navigation rail; tab selection; mobile drawer |
 | `components/SalesAnalyticsSection.tsx` | Sales chart with per-window deterministic synthetic data |
