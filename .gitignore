@@ -68,3 +68,6 @@ shelfmind-ai-audit.zip
 # ── Generated synthetic sample data (reproducible via backend/scripts) ───────
 backend/sample_data/
 backend/*.db
+
+# Video and screenshots (large binaries, kept local)
+media/
