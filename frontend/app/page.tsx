@@ -8,7 +8,7 @@ import { SalesAnalyticsSection } from "../components/SalesAnalyticsSection";
 import { DemandForecastingSection } from "../components/DemandForecastingSection";
 import { InventoryHealthSection } from "../components/InventoryHealthSection";
 import { StockTransfersSection } from "../components/StockTransfersSection";
-import { DataImportSection } from "../components/data/DataImportSection";
+import { DataImportSection } from "../components/imports/DataImportSection";
 import { isDemoMode } from "../lib/api";
 
 /* The open tab lives in the URL hash (#inventory), so tabs can be linked and bookmarked. */
