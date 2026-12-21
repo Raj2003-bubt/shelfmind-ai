@@ -2,8 +2,9 @@
 
 Base URL (local): `http://localhost:8000` · Interactive docs: `/docs` (Swagger) and `/redoc`.
 
-> **Security status:** there is **no authentication yet** (planned for Phase 9). The upload
-> endpoints write to the database, so the backend must not be exposed publicly until auth exists.
+> **Security:** reads are public. With `AUTH_ENABLED=true` the three write endpoints (imports,
+> forecast runs, inventory plans) need a bearer token for an **analyst** or **admin**; see
+> [security.md](security.md). Responses carry `Cache-Control: no-store` and security headers.
 
 ## System
 
@@ -177,6 +178,38 @@ Formulas, statuses and flags: [inventory-methodology.md](inventory-methodology.m
 run exists, or invalid parameters. Item statuses: `stockout`, `below_reorder_point`, `order_due`,
 `healthy`, `overstock`, `no_demand`, `no_snapshot`.
 
+## Stock transfers — `/api/v1/transfers`
+
+Rules: [transfer-methodology.md](transfer-methodology.md).
+
+`GET /api/v1/transfers` — transfers computed from an inventory plan. Query: `plan_id` (default: the
+latest plan; **404** when none exists), `min_units` (1–1000, default 2), `store` (only transfers from
+or to this store code). Returns `plan_id`, `forecast_run_id`, `as_of`, `data_source`,
+`inventory_data_source`, `summary` (`transfers`, `units`, `value`, `skus`, `receivers`,
+`urgent_receivers`, `urgent_resolved`, `stockouts_covered`, `purchase_units_before`,
+`purchase_units_after`, `same_region_share`), `by_route`, `transfers` (one row per SKU and store
+pair with receiver status, days of cover before and after, remaining supplier order and the donor's
+stock against its order-up-to level) and `notes`.
+
+## Overview — `/api/v1/overview`
+
+`GET /api/v1/overview` — one call for the Overview tab: `data` (row counts, date range,
+synthetic/real flags), `forecast` (latest completed run: horizon, series, forecast vs last-28-day
+average, best model and its WAPE, selected-model WAPE, interval coverage), `inventory` (latest plan
+summary), `transfers` (its transfer summary) and `watchlist` (up to 8 items out of stock or below
+the reorder point, most urgent first). Sections are `null` when the data does not exist yet.
+
+## Authentication — `/api/v1/auth`
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/config` | `{"auth_enabled": bool, "write_role": "analyst"}` |
+| POST | `/login` | Body `{"username", "password"}` → `{"access_token", "token_type": "bearer", "expires_in", "user": {"username", "role"}}`. **401** wrong credentials, **429** too many failures, **404** when sign-in is disabled |
+| GET | `/me` | The signed-in user (needs `Authorization: Bearer <token>`) |
+
+Write endpoints answer **401** (with `WWW-Authenticate: Bearer`) without a valid token and **403**
+when the role is below analyst. **503** means the server's `SECRET_KEY` is missing or too short.
+
 ## Planned endpoints (not implemented)
 
-`/api/v1/transfers/*` (Phase 6), `/api/v1/auth/*` (Phase 9), `/api/v1/reports/*`.
+`/api/v1/reports/*`, user management.

@@ -232,3 +232,8 @@ Sales Data
 | ADR-021 | Safety stock σ = backtest RMSE of the selected model | Uses measured forecast error for each series instead of the spread of sales, which would double-count predictable patterns |
 | ADR-022 | Plans persisted with every input and intermediate value | Each recommendation can be explained and recomputed; the dashboard and Phase 6 transfers read saved plans |
 | ADR-023 | Zero forecasts overridden by the recent sales rate for inventory | MAE-based model choice can forecast zero for sparse sellers; stocking to zero would hide real demand (flagged per item) |
+| ADR-024 | Transfers computed on request from a saved plan; donors keep their own order-up-to level | No second source of truth to keep in sync; a transfer can never create a shortage at the sender |
+| ADR-025 | Routine top-ups only take idle stock (overstock, no demand) | Avoids shuffling small quantities between stores that are both fine; urgent items may take any surplus |
+| ADR-026 | Optional sign-in with standard-library scrypt and HS256 tokens; reads public, writes need analyst | No new dependencies; the dashboard stays viewable while data changes are protected on public deployments |
+| ADR-027 | Hosted demo on SQLite seeded from a gzipped synthetic snapshot; scikit-learn optional | Serverless functions have no persistent disk and a size limit; the same code runs on PostgreSQL for real use |
+| ADR-028 | Installable web app (PWA) instead of a native APK | The product is a live, networked dashboard; a manifest gives an installable, full-screen app on Android, iOS and desktop without a second codebase |

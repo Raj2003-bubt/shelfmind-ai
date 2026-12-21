@@ -3,7 +3,7 @@
 > **Engine:** PostgreSQL 17 (development and production target). The same models also run on
 > SQLite, which the test suite can use when no PostgreSQL test database is configured.
 > **ORM / migrations:** SQLAlchemy 2.0 models in `backend/app/models/`, Alembic migrations in
-> `backend/migrations/`. Current head: `dad821118125` (inventory plans), after `59c837e21ed6` (forecast tables) and
+> `backend/migrations/`. Current head: `6c362268a791` (users), after `dad821118125` (inventory plans), `59c837e21ed6` (forecast tables) and
 > `b7b4640876dc` (initial schema).
 
 ## Entity overview
@@ -156,6 +156,13 @@ One row per store × SKU in a plan (unique `(plan_id, store_id, product_id)`, de
 `demand_lead_time`, `demand_protection`, `safety_stock_lead_time`, `safety_stock`, `reorder_point`,
 `order_up_to`, `inventory_position`, `days_of_cover`, `recommended_order_qty`,
 `recommended_order_value`, `excess_units`, `excess_value`, `inventory_value`.
+
+### `users`
+
+Accounts for sign-in (Phase 9, migration `6c362268a791`): `id`, `username` (unique, up to 64 chars),
+`password_hash` (scrypt, see [security.md](security.md)), `role` (`viewer`/`analyst`/`admin`,
+default `viewer`), `is_active`, `created_at`, `last_login_at`. Passwords are never stored in plain
+text. Transfers have no table: they are computed from `inventory_plan_items` on request.
 
 ## Migrations
 

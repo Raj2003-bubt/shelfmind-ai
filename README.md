@@ -2,9 +2,11 @@
 
 > **AI-Powered Retail Demand Forecasting and Inventory Optimization Platform**
 >
-> ⚠️ **Status: v0.5.0 — PostgreSQL database, data ingestion (Phase 2), sales analytics (Phase 3), demand forecasting with backtesting (Phase 4) and inventory optimisation API (Phase 5: safety stock, reorder points, order quantities) are working. The Sales Analytics, Demand Forecasting and Inventory Health tabs use the live API when a backend is configured. No authentication yet. Forecasts and inventory recommendations have only been produced from synthetic data.**
+> **Status: v1.0.0 — all twelve roadmap phases are built.** Data import, sales analytics, demand forecasting with backtesting, inventory optimisation, stock transfers, optional sign-in with roles, an installable web app (PWA) and a hosted-demo setup. Every result so far has been produced from **synthetic** data and is labelled as such.
 
-ShelfMind AI is a professional portfolio project demonstrating a production-grade monorepo architecture for a retail intelligence platform. It pairs a Next.js dashboard with a Python/FastAPI backend, structured for future integration of time-series forecasting, inventory optimization, and multi-location stock management.
+ShelfMind AI helps multi-store retailers decide **what to order, how much, and where to move stock**. It forecasts demand per store × SKU × day, sets safety stock and reorder points from measured forecast error, recommends order quantities, and suggests transfers between stores before buying from suppliers. It pairs a Next.js dashboard with a Python/FastAPI backend.
+
+Guides: [user guide](docs/user-guide.md) · [deployment](docs/deployment.md) · [security](docs/security.md) · [API](docs/api-reference.md) · methodology for [analytics](docs/analytics-methodology.md), [forecasting](docs/forecasting-methodology.md), [inventory](docs/inventory-methodology.md) and [transfers](docs/transfer-methodology.md).
 
 ---
 
@@ -77,7 +79,7 @@ cd backend
 python -m venv .venv
 
 # Install dependencies (first time only)
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt   # runtime + scikit-learn + tests
 
 # Configure the database (first time only): copy the template and fill in your
 # local PostgreSQL credentials. backend/.env is git-ignored.
@@ -128,17 +130,18 @@ Dashboard is now available at **http://localhost:3000**
 
 ## Dashboard Structure
 
-The dashboard is a **single-page application (SPA) under `/`**. Navigation between sections is managed by tab-state in `app/page.tsx` — there are no separate URL routes for each section.
+A single page under `/`; the open tab is kept in the URL hash (`/#inventory`) so tabs can be linked.
 
-| Tab | Section | Status |
-|-----|---------|--------|
-| Overview | KPI cards, risk summary | Prototype |
-| Sales Analytics | KPIs, units trend with moving average, ABC/velocity/XYZ/trend per SKU, store and category shares, weekday pattern, promotion comparison; period, granularity, store and category filters | **Live API** when `NEXT_PUBLIC_API_URL` is set (every view labelled with its data source); static synthetic illustration in demo mode |
-| Demand Forecasting | Run forecasts (7–90 days), model leaderboard, totals chart, per store × SKU table, series detail with 80% interval and per-model backtest scores | **Live API** when `NEXT_PUBLIC_API_URL` is set (synthetic training data flagged); static illustration in demo mode |
-| Inventory Health | Build replenishment plans from a forecast run (7- or 14-day review), stock-health composition, store and ABC summaries, recommendations per store × SKU with filters, and each item's calculation written out with its own numbers | **Live API** when `NEXT_PUBLIC_API_URL` is set (synthetic data flagged); static illustration in demo mode |
-| Stock Transfers | Lateral rebalancing queue | Synthetic demo |
+| Tab | Section | With `NEXT_PUBLIC_API_URL` | Demo mode |
+|-----|---------|------|------|
+| Overview | Forecast, accuracy, items needing action, order value, stockout watchlist, five-step flow | **Live API** | Labelled illustration |
+| Sales Analytics | Trends, ABC/velocity/XYZ/trend per SKU, store and category shares, seasonality, promotions | **Live API** | Labelled illustration |
+| Demand Forecasting | Run forecasts, model leaderboard, totals, per-series forecasts with 80% intervals | **Live API** | Labelled illustration |
+| Inventory Health | Build plans; safety stock, reorder point, order quantity and the full calculation per item | **Live API** | Labelled illustration |
+| Stock Transfers | Surplus moved to stores out of stock or below reorder point, by route and item | **Live API** | Labelled illustration |
+| Data Import | Upload CSV/XLSX, see row-level errors and import history | **Live API** | Needs the API |
 
-Overview and Stock Transfers display **static synthetic data** — not derived from real transactions or trained models. The dev database is loaded with a generated synthetic dataset, so the live Sales Analytics tab shows a prominent **SYNTHETIC DATA** banner until real sales are imported.
+Every live view shows whether it was computed from synthetic, real or mixed data.
 
 ---
 
@@ -150,6 +153,8 @@ Overview and Stock Transfers display **static synthetic data** — not derived f
 cd C:\Users\hp\Projects\shelfmind-ai\backend
 .\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
+
+Latest run (2026-12-21): PostgreSQL **134 passed**; SQLite **133 passed, 1 skipped**.
 
 Tests use `TEST_DATABASE_URL` from `backend/.env` (a PostgreSQL database whose name contains
 `test`; **every table there is dropped and recreated**). Without it they run on in-memory SQLite,
@@ -189,9 +194,12 @@ npm.cmd run build
 | `GET` | `/api/v1/forecast/runs/*` | Run history, leaderboard, per-series forecasts with intervals, totals | ✅ Live |
 | `POST` | `/api/v1/inventory/plans` | Replenishment plan from a forecast run and the latest inventory | ✅ Live |
 | `GET` | `/api/v1/inventory/plans/*` | Plan history, summaries by store and ABC class, recommendation per store × SKU | ✅ Live |
+| `GET` | `/api/v1/transfers` | Stock transfers computed from an inventory plan | ✅ Live |
+| `GET` | `/api/v1/overview` | Everything the Overview tab needs in one call | ✅ Live |
+| `GET`/`POST` | `/api/v1/auth/config`, `/login`, `/me` | Sign-in and the current user | ✅ Live |
 
-Full details: [docs/api-reference.md](docs/api-reference.md). **There is no authentication yet** —
-do not expose the backend publicly.
+Full details: [docs/api-reference.md](docs/api-reference.md). With `AUTH_ENABLED=true` the `POST`
+endpoints for imports, forecast runs and plans need an analyst or admin ([security](docs/security.md)).
 
 ---
 
@@ -203,6 +211,11 @@ do not expose the backend publicly.
 | `DATABASE_URL` | Backend | SQLAlchemy URL, e.g. `postgresql+psycopg://shelfmind:…@localhost:5432/shelfmind` |
 | `TEST_DATABASE_URL` | No | Test database (name must contain `test`) |
 | `CORS_ORIGINS` | No | Comma-separated browser origins (default `http://localhost:3000`) |
+| `AUTH_ENABLED` | Public deployments | `true` protects imports, forecast runs and plans |
+| `ENVIRONMENT` | No | `production` refuses to start with a weak `SECRET_KEY` |
+| `SECRET_KEY` | With auth | ≥ 32 random characters, signs tokens (secret) |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | No | First administrator, created at startup (secret) |
+| `DATABASE_SEED_FILE` | Hosted demo | Gzipped SQLite snapshot copied to `DATABASE_URL` at startup |
 
 Backend variables live in git-ignored `backend/.env`; see `backend/.env.example`.
 
@@ -210,20 +223,21 @@ Backend variables live in git-ignored `backend/.env`; see `backend/.env.example`
 
 ---
 
-## Deployment Notes
+## Deployment
 
-**No public backend is currently deployed.** The frontend can be deployed to Vercel as a static/SSR site. Without a deployed backend, it operates correctly in demo mode (no backend fetch attempts, accurate "Demo mode" status indicator).
+Two Vercel projects from this repository (API: root `backend`; dashboard: root `frontend`), with a
+synthetic SQLite demo database for the hosted demo. Steps, variables and limits:
+[docs/deployment.md](docs/deployment.md). The dashboard installs on phones and desktops as an app
+(PWA): open it in Chrome or Safari and choose *Install app* / *Add to Home Screen*.
 
 ---
 
-## Planned Features (Not Yet Implemented)
+## Not yet implemented
 
-- 🤖 **Forecasting extensions** — promotion/price/holiday inputs, stockout-corrected demand, background jobs
-- 📦 **Inventory extensions** — minimum order quantities, case packs, holding/stockout costs, stockout-corrected demand
-- 🔄 **Stock Transfers** — Multi-location redistribution recommendations
-- 📊 **Sales anomaly detection** — flag unusual days and SKUs
-- 🔐 **Authentication** — Role-based access (store manager, analyst, admin)
-- 🏪 **Global store filtering** — the header dropdown is still a placeholder (Sales Analytics has its own working store filter)
+- Forecast inputs for price, promotions and holidays; stockout-corrected demand; background jobs
+- Minimum order quantities, case packs, holding and stockout costs; transport cost for transfers
+- User management screens and password reset (users are created with `scripts/create_user.py`)
+- Global store filter in the header
 
 ---
 

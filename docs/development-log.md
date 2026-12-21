@@ -5,6 +5,39 @@ Newest entries first. Status words: **Verified** (tested and checked), **Complet
 
 ---
 
+## 2026-12-21 — Phases 6–12: transfers, overview, auth, QA, docs, production readiness · Verified (deployment Blocked)
+
+**Phase 6 — Stock transfers (Verified).** `app/transfers/engine.py` matches surplus (above each
+donor's own order-up-to level) to stores in need; urgent items first, same region first, routine
+top-ups only from idle stock. `GET /api/v1/transfers`. First version moved small amounts to stores
+with 20+ days of cover; fixed by the idle-stock rule (dev plan #2: 10 transfers/115 units → 1
+transfer/6 units covering a stockout).
+
+**Phases 7–8 — API and frontend (Verified).** `GET /api/v1/overview`; live Overview, Stock Transfers
+and Data Import tabs; tab links in the URL hash; sign-in control; honest demo labels everywhere.
+Fix: the Data Import component sat in a folder matched by the `data/` ignore rule (commit `0223764`).
+
+**Phase 9 — Security (Verified).** Optional sign-in (scrypt, HS256), roles, write endpoints need
+analyst, login throttle, security headers, tightened CORS, `users` table (`6c362268a791`).
+
+**Phases 10–12 — QA and production readiness.** Tests: PostgreSQL **134 passed**; SQLite **133
+passed, 1 skipped** (migration test). Frontend lint, `tsc` and production build pass. Browser check
+of every tab on the dev database: no console errors. Runtime requirements split from
+scikit-learn/test tools; Vercel config; synthetic demo database (`scripts/build_demo_db.py`) checked
+with the production settings: overview 0.07 s, writes 401 without a token, forecast without
+scikit-learn 15.5 s. PWA manifest and icons. CI workflow written.
+
+**Blocked:**
+- Vercel deployment: the only Vercel scope the connector sees (`team_Ja6hz…`,
+  slug `vercel-deployment-connected-prantom`) is the one holding the previous `shelfmindai2026`
+  deployment, and the project rules forbid deploying there. Needs a personal scope from the owner.
+- CI workflow push: the GitHub token lacks the `workflow` scope; the file is kept locally.
+
+**Limitations:** hosted demo data is synthetic and resets when the function restarts; transfers
+ignore transport cost; tokens cannot be revoked individually.
+
+---
+
 ## 2026-12-06 — Phase 5 (frontend): Live Inventory Health tab · Verified
 
 **Work completed**
