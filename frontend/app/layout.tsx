@@ -1,10 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
+// Archivo's width axis gives the wide "shop sign" headlines; Plex Mono is used for codes and prices.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "ShelfMind AI — Retail Demand Forecasting & Inventory Optimization",
+  title: "ShelfMind AI — Know what will sell, stock it before it runs out",
   description:
-    "Retail demand forecasting, inventory optimisation and stock transfers: forecasts per store and SKU, safety stock, reorder points and order quantities.",
+    "Demand forecasts per shop and product, safety stock, reorder points, order quantities and stock transfers between branches.",
   applicationName: "ShelfMind AI",
   appleWebApp: { capable: true, title: "ShelfMind", statusBarStyle: "black-translucent" },
   icons: {
@@ -14,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
+  themeColor: "#06120e",
   width: "device-width",
   initialScale: 1,
 };
@@ -25,8 +35,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full bg-slate-950 text-slate-100 antialiased">
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
+    <html lang="en" className={`${archivo.variable} ${plexMono.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col text-slate-100 font-sans selection:bg-amber-400 selection:text-slate-950">
         {children}
       </body>
     </html>

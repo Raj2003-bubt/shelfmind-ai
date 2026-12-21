@@ -33,7 +33,7 @@ function DemoSalesAnalytics() {
               STATIC SYNTHETIC ILLUSTRATION
             </span>
           </div>
-          <h2 className="text-xl font-bold text-slate-100">
+          <h2 className="font-display text-2xl text-slate-50">
             Sales Velocity &amp; Historical Demand Analytics
           </h2>
           <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
@@ -104,8 +104,8 @@ function DemoSalesAnalytics() {
             >
               <defs>
                 <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#6366f1" stopOpacity="0.3" />
-                  <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#5fe3b0" stopOpacity="0.3" />
+                  <stop offset="100%" stopColor="#5fe3b0" stopOpacity="0.0" />
                 </linearGradient>
               </defs>
               {/* Shaded Area */}
@@ -116,7 +116,7 @@ function DemoSalesAnalytics() {
               {/* Primary Curve */}
               <polyline
                 fill="none"
-                stroke="#6366f1"
+                stroke="#5fe3b0"
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -125,7 +125,7 @@ function DemoSalesAnalytics() {
               {/* Moving Average Line (dashed) */}
               <polyline
                 fill="none"
-                stroke="#38bdf8"
+                stroke="#f2b544"
                 strokeWidth="2"
                 strokeDasharray="6 4"
                 strokeLinecap="round"

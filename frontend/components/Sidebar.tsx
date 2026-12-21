@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { LogoMark, Wordmark } from "./brand/Logo";
 import {
   OverviewIcon,
   AnalyticsIcon,
@@ -105,24 +107,15 @@ export function Sidebar({
       >
         {/* Brand Header */}
         <div className="flex items-center justify-between h-18 px-6 border-b border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white font-black text-xl tracking-wider">
-              SM
-            </div>
+          <Link href="/" className="flex items-center gap-3 rounded-xl" aria-label="ShelfMind home page">
+            <LogoMark className="w-10 h-10" />
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-100 text-base tracking-tight">
-                  ShelfMind
-                </span>
-                <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">
-                  AI
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400 font-medium">
-                Retail Intelligence Platform
+              <Wordmark />
+              <p className="mt-1 text-[11px] text-slate-400 font-medium">
+                Demand and stock planner
               </p>
             </div>
-          </div>
+          </Link>
           <button
             type="button"
             onClick={onCloseMobile}

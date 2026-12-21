@@ -79,7 +79,7 @@ function LiveDataImport() {
     <div className="space-y-6">
       <div className="p-5 sm:p-6 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-sm space-y-1">
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">LIVE API</span>
-        <h2 className="text-xl font-bold text-slate-100">Data Import</h2>
+        <h2 className="font-display text-2xl text-slate-50">Data Import</h2>
         <p className="text-xs text-slate-400 max-w-3xl leading-relaxed">
           Upload CSV (UTF-8) or Excel files. Every row is validated; valid rows are saved and rejected rows are listed with the
           reason. Load in this order: stores and suppliers, then products, then sales and inventory. Then run a forecast and

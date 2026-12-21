@@ -71,3 +71,7 @@ backend/*.db
 
 # Video and screenshots (large binaries, kept local)
 media/
+
+# Local film renderer and its captures (never deployed)
+frontend/app/film/
+frontend/public/film-shots/

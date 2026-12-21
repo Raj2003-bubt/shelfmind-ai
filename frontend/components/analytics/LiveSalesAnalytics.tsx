@@ -442,7 +442,7 @@ export function LiveSalesAnalytics() {
               </span>
               {scope && <DataSourceBadge source={scope.data_source} />}
             </div>
-            <h2 className="text-xl font-bold text-slate-100">Sales Velocity &amp; Historical Demand Analytics</h2>
+            <h2 className="font-display text-2xl text-slate-50">Sales Velocity &amp; Historical Demand Analytics</h2>
             <p className="text-xs text-slate-400 tabular-nums">
               {start && end ? `${fmtDate(start)} – ${fmtDate(end)} (${period} days, ending on the latest day with data)` : ""}
             </p>

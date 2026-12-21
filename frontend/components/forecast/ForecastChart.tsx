@@ -90,8 +90,8 @@ export function ForecastChart({ history, forecast, intervalLabel, ariaLabel }: P
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-56 sm:h-64" role="img" aria-label={ariaLabel}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="#1e293b" strokeWidth={1} />
-            <text x={PAD.left - 6} y={y(t) + 3} textAnchor="end" fontSize={10} fill="#64748b">
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="#1a2b25" strokeWidth={1} />
+            <text x={PAD.left - 6} y={y(t) + 3} textAnchor="end" fontSize={10} fill="#62786e">
               {fmtCompact(t)}
             </text>
           </g>
@@ -104,28 +104,28 @@ export function ForecastChart({ history, forecast, intervalLabel, ariaLabel }: P
               x2={x(boundary)}
               y1={PAD.top}
               y2={PAD.top + PLOT_H}
-              stroke="#475569"
+              stroke="#465a51"
               strokeDasharray="4 4"
             />
-            <text x={x(boundary) + 4} y={PAD.top + 9} fontSize={10} fill="#94a3b8">
+            <text x={x(boundary) + 4} y={PAD.top + 9} fontSize={10} fill="#849a90">
               forecast →
             </text>
           </g>
         )}
 
-        {hasBand && <polygon points={band} fill="#818cf8" fillOpacity={0.18} />}
+        {hasBand && <polygon points={band} fill="#7fe6bf" fillOpacity={0.18} />}
 
         {runs(
           history.map((p) => p.units),
           0,
         ).map((seg, k) => (
-          <polyline key={`h${k}`} points={pts(seg)} fill="none" stroke="#94a3b8" strokeWidth={1.75} strokeLinejoin="round" />
+          <polyline key={`h${k}`} points={pts(seg)} fill="none" stroke="#849a90" strokeWidth={1.75} strokeLinejoin="round" />
         ))}
         {forecast.length > 0 && (
           <polyline
             points={pts(forecast.map((p, k) => ({ i: fOffset + k, v: p.value })))}
             fill="none"
-            stroke="#6366f1"
+            stroke="#5fe3b0"
             strokeWidth={2.5}
             strokeLinejoin="round"
           />
@@ -155,7 +155,7 @@ export function ForecastChart({ history, forecast, intervalLabel, ariaLabel }: P
         ))}
 
         {labels.map(({ d, i }) => (
-          <text key={`l${d}`} x={x(i)} y={H - 8} textAnchor="middle" fontSize={10} fill="#64748b">
+          <text key={`l${d}`} x={x(i)} y={H - 8} textAnchor="middle" fontSize={10} fill="#62786e">
             {fmtDate(d, false)}
           </text>
         ))}

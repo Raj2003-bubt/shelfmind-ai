@@ -24,7 +24,7 @@ function DemoStockTransfers() {
               STATIC ILLUSTRATION · NOT FROM DATA
             </span>
           </div>
-          <h2 className="text-xl font-bold text-slate-100">
+          <h2 className="font-display text-2xl text-slate-50">
             Lateral Transshipment &amp; Inter-Store Balancing
           </h2>
           <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">

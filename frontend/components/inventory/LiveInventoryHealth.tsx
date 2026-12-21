@@ -551,7 +551,7 @@ export function LiveInventoryHealth() {
                 <DataSourceBadge source={shown.inventory_data_source} />
               )}
             </div>
-            <h2 className="text-xl font-bold text-slate-100">Inventory Health &amp; Replenishment</h2>
+            <h2 className="font-display text-2xl text-slate-50">Inventory Health &amp; Replenishment</h2>
             <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
               Safety stock, reorder point and order-up-to level per store × SKU, from the forecast, its measured
               backtest error, supplier lead times and the latest stock count.

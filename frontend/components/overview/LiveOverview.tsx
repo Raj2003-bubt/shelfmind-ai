@@ -54,7 +54,7 @@ export function LiveOverview({ onNavigate }: { onNavigate: (tab: TabKey) => void
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">LIVE API</span>
           <DataSourceBadge source={source} />
         </div>
-        <h2 className="text-xl font-bold text-slate-100">Retail demand &amp; inventory at a glance</h2>
+        <h2 className="font-display text-2xl text-slate-50">Retail demand &amp; inventory at a glance</h2>
         <p className="text-xs text-slate-400 max-w-3xl leading-relaxed">
           {data.stores} stores, {data.products} products and {fmtInt(data.sales_records)} daily sales records feed the forecasts,
           the replenishment plan and the transfer suggestions below.

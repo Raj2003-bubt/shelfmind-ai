@@ -5,6 +5,19 @@ Newest entries first. Status words: **Verified** (tested and checked), **Complet
 
 ---
 
+## 2026-12-21 — New look: scroll-story home page and restyled dashboard · Verified
+
+**Work.** New visual identity ("a shop after closing time"): night green-black surfaces, shelf-lamp
+amber, mint for forecasts, coral for stockouts; Archivo (wide) for headlines, IBM Plex Mono for
+times and figures; new logo mark. A new home page at `/` tells one week in a shop over a three.js
+aisle that the camera moves through as you scroll (stockout, forecast with its likely range,
+reorder tags, transfers between branches). The dashboard moved to `/dashboard` and picks up the new
+palette through the Tailwind theme; chart colours updated. The installed app (PWA) now opens
+`/dashboard`. Example figures on the home page are marked as illustrations.
+
+**Checks.** `npm run lint` (no errors), `tsc --noEmit`, `npm run build` all pass; every story stage,
+the phone layout and the live dashboard tabs checked in the browser with the local API.
+
 ## 2026-12-21 — Permanent database on the live site (Neon PostgreSQL) · Verified
 
 **Work.** Free Neon Postgres (`shelfmind-db`, region `iad1`) added from the Vercel Marketplace and

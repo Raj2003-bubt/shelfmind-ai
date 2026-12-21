@@ -31,7 +31,7 @@ function DemoOverview({ onNavigate }: OverviewSectionProps) {
             <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
               <span>Foundation Release v0.1.0</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-100 tracking-tight">
+            <h2 className="font-display text-2xl sm:text-3xl text-slate-50">
               ShelfMind AI Command Center
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">

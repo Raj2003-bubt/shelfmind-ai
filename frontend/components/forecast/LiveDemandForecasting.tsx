@@ -373,7 +373,7 @@ export function LiveDemandForecasting() {
               </span>
               {shown && <DataSourceBadge source={shown.run.data_source} />}
             </div>
-            <h2 className="text-xl font-bold text-slate-100">Demand Forecasting</h2>
+            <h2 className="font-display text-2xl text-slate-50">Demand Forecasting</h2>
             <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
               Seven models are backtested on each store × SKU; the one with the lowest backtest error forecasts
               daily units, with an empirical 80% interval.

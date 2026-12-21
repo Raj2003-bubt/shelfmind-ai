@@ -78,7 +78,7 @@ export function LiveStockTransfers() {
               </span>
               {data && <DataSourceBadge source={data.data_source} />}
             </div>
-            <h2 className="text-xl font-bold text-slate-100">Stock Transfers</h2>
+            <h2 className="font-display text-2xl text-slate-50">Stock Transfers</h2>
             <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
               Moves surplus stock from stores above their order-up-to level to stores that are out of stock or below their
               reorder point, before any supplier order. A sending store never drops below its own order-up-to level.

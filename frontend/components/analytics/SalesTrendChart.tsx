@@ -95,10 +95,10 @@ export function SalesTrendChart({ points, granularity, maWindow }: Props) {
               x2={W - PAD.right}
               y1={y(t)}
               y2={y(t)}
-              stroke="#1e293b"
+              stroke="#1a2b25"
               strokeWidth={1}
             />
-            <text x={PAD.left - 6} y={y(t) + 3} textAnchor="end" fontSize={10} fill="#64748b">
+            <text x={PAD.left - 6} y={y(t) + 3} textAnchor="end" fontSize={10} fill="#62786e">
               {fmtCompact(t)}
             </text>
           </g>
@@ -111,7 +111,7 @@ export function SalesTrendChart({ points, granularity, maWindow }: Props) {
                 key={`u${i}`}
                 points={pts}
                 fill="none"
-                stroke="#6366f1"
+                stroke="#5fe3b0"
                 strokeWidth={1.75}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -126,7 +126,7 @@ export function SalesTrendChart({ points, granularity, maWindow }: Props) {
                 key={`s${i}`}
                 points={pts}
                 fill="none"
-                stroke="#38bdf8"
+                stroke="#f2b544"
                 strokeWidth={2}
                 strokeDasharray="6 4"
                 strokeLinejoin="round"
@@ -162,9 +162,9 @@ export function SalesTrendChart({ points, granularity, maWindow }: Props) {
                 width={barW}
                 height={Math.max(0, PAD.top + PLOT_H - y(v))}
                 rx={2}
-                fill="#6366f1"
+                fill="#5fe3b0"
                 fillOpacity={p.is_partial ? 0.35 : 0.85}
-                stroke={p.is_partial ? "#818cf8" : "none"}
+                stroke={p.is_partial ? "#7fe6bf" : "none"}
                 strokeDasharray={p.is_partial ? "3 2" : undefined}
               >
                 <title>
@@ -186,7 +186,7 @@ export function SalesTrendChart({ points, granularity, maWindow }: Props) {
             y={H - 8}
             textAnchor="middle"
             fontSize={10}
-            fill="#64748b"
+            fill="#62786e"
           >
             {axisLabel(points[i], granularity)}
           </text>

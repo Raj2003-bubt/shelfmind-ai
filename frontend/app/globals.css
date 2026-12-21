@@ -1,26 +1,117 @@
 @import "tailwindcss";
 
+/*
+ * ShelfMind palette: a shop after closing time.
+ * Night green-black surfaces, warm shelf-light amber as the brand glow,
+ * mint for forecasts and healthy stock, coral for stockouts.
+ *
+ * The dashboard was built with Tailwind's slate (surfaces) and indigo (actions),
+ * so those two ramps are redefined here; every component picks up the new look.
+ */
+@theme {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Mono", monospace;
+
+  --color-slate-50: #f2f7f4;
+  --color-slate-100: #e4eee9;
+  --color-slate-200: #c9d8d1;
+  --color-slate-300: #a6bbb2;
+  --color-slate-400: #849a90;
+  --color-slate-500: #62786e;
+  --color-slate-600: #465a51;
+  --color-slate-700: #2d3f38;
+  --color-slate-800: #1a2b25;
+  --color-slate-900: #0e1e19;
+  --color-slate-950: #06120e;
+
+  --color-indigo-50: #ecfdf6;
+  --color-indigo-100: #d2f9e8;
+  --color-indigo-200: #a8f0d3;
+  --color-indigo-300: #7fe6bf;
+  --color-indigo-400: #5fe3b0;
+  --color-indigo-500: #23b886;
+  --color-indigo-600: #0b7a59;
+  --color-indigo-700: #0a634a;
+  --color-indigo-800: #0b4d3b;
+  --color-indigo-900: #0a3b2e;
+  --color-indigo-950: #062519;
+
+  --color-night: #06120e;
+  --color-aisle: #0d1e18;
+  --color-lamp: #f2b544;
+  --color-lamp-soft: #f7cf7d;
+  --color-mint: #5fe3b0;
+  --color-coral: #ff6a5c;
+  --color-mist: #e4eee9;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --lamp: #f2b544;
+  --mint: #5fe3b0;
+  --coral: #ff6a5c;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-night);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(242 181 68 / 0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(95 227 176 / 0.05), transparent 60%),
+    var(--color-night);
+  background-attachment: fixed;
+}
+
+/* Wide signage headlines: Archivo stretched to its widest width. */
+.font-display {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+/* Frosted card that sits over the 3D scene or the dashboard background. */
+.glass {
+  background: rgb(13 30 24 / 0.62);
+  border: 1px solid rgb(228 238 233 / 0.09);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* Price-tag rows, like a till receipt. */
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.7rem 0;
+  border-top: 1px dashed rgb(228 238 233 / 0.12);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+.receipt-row:first-child {
+  border-top: 0;
+}
+
+.lamp-glow {
+  box-shadow:
+    0 0 0 1px rgb(242 181 68 / 0.35),
+    0 10px 40px -8px rgb(242 181 68 / 0.45);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

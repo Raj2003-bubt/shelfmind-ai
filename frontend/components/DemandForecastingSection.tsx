@@ -50,7 +50,7 @@ function DemoDemandForecasting() {
               STATIC ILLUSTRATION
             </span>
           </div>
-          <h2 className="text-xl font-bold text-slate-100">
+          <h2 className="font-display text-2xl text-slate-50">
             Multi-Horizon Time-Series Forecasting
           </h2>
           <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
@@ -152,15 +152,15 @@ function DemoDemandForecasting() {
               <defs>
                 {/* Prediction Interval Band Gradient */}
                 <linearGradient id="bandGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#818cf8" stopOpacity="0.25" />
-                  <stop offset="100%" stopColor="#818cf8" stopOpacity="0.05" />
+                  <stop offset="0%" stopColor="#7fe6bf" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="#7fe6bf" stopOpacity="0.05" />
                 </linearGradient>
               </defs>
 
               {/* Historical Curve (Left 45%) */}
               <polyline
                 fill="none"
-                stroke="#94a3b8"
+                stroke="#849a90"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -176,7 +176,7 @@ function DemoDemandForecasting() {
               {/* Upper P90 Boundary (dashed) */}
               <polyline
                 fill="none"
-                stroke="#818cf8"
+                stroke="#7fe6bf"
                 strokeWidth="1.5"
                 strokeDasharray="4 3"
                 points="315,75 380,45 440,30 500,40 560,20 620,35 700,10"
@@ -185,7 +185,7 @@ function DemoDemandForecasting() {
               {/* Median Forecast P50 (Bold Indigo) */}
               <polyline
                 fill="none"
-                stroke="#6366f1"
+                stroke="#5fe3b0"
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -195,7 +195,7 @@ function DemoDemandForecasting() {
               {/* Lower P10 Boundary (dashed) */}
               <polyline
                 fill="none"
-                stroke="#818cf8"
+                stroke="#7fe6bf"
                 strokeWidth="1.5"
                 strokeDasharray="4 3"
                 points="315,75 380,105 440,115 500,125 560,110 620,120 700,105"

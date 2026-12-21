@@ -7,7 +7,7 @@ ShelfMind deploys as **two Vercel projects from this repository**:
 | API | `backend` | FastAPI (Python 3.12, entrypoint `app/main.py`) | `/api/v1/*`, `/health`, `/docs` |
 | Dashboard | `frontend` | Next.js | The dashboard; installable as an app (PWA) |
 
-**Live:** dashboard https://shelfmind-ai-raj2003.vercel.app · API https://shelfmind-ai-api-raj2003.vercel.app (Vercel team "Raj2003-bubt", owned by `raj2003-bubt`).
+**Live:** home page https://shelfmind-ai-raj2003.vercel.app · dashboard https://shelfmind-ai-raj2003.vercel.app/dashboard · API https://shelfmind-ai-api-raj2003.vercel.app (Vercel team "Raj2003-bubt", owned by `raj2003-bubt`).
 The API's `CORS_ORIGINS` lists this dashboard origin; add any other dashboard address there.
 Reads are public; imports, forecast runs and plan building need sign-in (admin account created at
 startup from the API project's `ADMIN_USERNAME`/`ADMIN_PASSWORD`; values kept in the git-ignored
