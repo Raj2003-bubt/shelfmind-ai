@@ -208,14 +208,14 @@ endpoints for imports, forecast runs and plans need an analyst or admin ([securi
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `NEXT_PUBLIC_API_URL` | No | Frontend: backend base URL (e.g., `http://localhost:8000`). Omit to run in demo mode. |
-| `DATABASE_URL` | Backend | SQLAlchemy URL, e.g. `postgresql+psycopg://shelfmind:…@localhost:5432/shelfmind` |
+| `DATABASE_URL` | Backend | SQLAlchemy URL, e.g. `postgresql+psycopg://shelfmind:…@localhost:5432/shelfmind` (hosted `postgres://` URLs are accepted) |
 | `TEST_DATABASE_URL` | No | Test database (name must contain `test`) |
 | `CORS_ORIGINS` | No | Comma-separated browser origins (default `http://localhost:3000`) |
 | `AUTH_ENABLED` | Public deployments | `true` protects imports, forecast runs and plans |
 | `ENVIRONMENT` | No | `production` refuses to start with a weak `SECRET_KEY` |
 | `SECRET_KEY` | With auth | ≥ 32 random characters, signs tokens (secret) |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | No | First administrator, created at startup (secret) |
-| `DATABASE_SEED_FILE` | Hosted demo | Gzipped SQLite snapshot copied to `DATABASE_URL` at startup |
+| `DATABASE_SEED_FILE` | No | SQLite only: gzipped snapshot copied to `DATABASE_URL` at startup |
 
 Backend variables live in git-ignored `backend/.env`; see `backend/.env.example`.
 

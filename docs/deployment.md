@@ -11,23 +11,36 @@ ShelfMind deploys as **two Vercel projects from this repository**:
 The API's `CORS_ORIGINS` lists this dashboard origin; add any other dashboard address there.
 Reads are public; imports, forecast runs and plan building need sign-in (admin account created at
 startup from the API project's `ADMIN_USERNAME`/`ADMIN_PASSWORD`; values kept in the git-ignored
-`backend/.env.production.local`). Changes live only until the function instance is recycled.
+`backend/.env.production.local`). Data is kept permanently in a Neon PostgreSQL database.
 
-## Hosted demo database
+## Hosted database (Neon PostgreSQL)
 
-Vercel functions have no persistent disk, so the hosted demo runs on **SQLite seeded from a
-synthetic snapshot**: `backend/demo/shelfmind-demo.db.gz` (built by `scripts/build_demo_db.py`:
-synthetic data → import pipeline → one forecast run → one inventory plan). At startup the API copies
-it to `DATABASE_URL` when that file is missing. Changes made on the hosted demo (imports, new runs)
-live only in that function instance and disappear when it is recycled. For real use, point
-`DATABASE_URL` at a managed PostgreSQL database instead and run `alembic upgrade head`.
+The live API stores its data in **Neon Postgres** (free plan: 1 GB, region `iad1`, next to the
+API functions), added from the Vercel Marketplace as resource `shelfmind-db` and connected to the
+`shelfmind-ai-api` project. The integration manages `DATABASE_URL` (pooled endpoint, used by the
+app) and `DATABASE_URL_UNPOOLED` (direct endpoint, for migrations). The backend accepts the plain
+`postgres://` URLs such providers give and turns off server-side prepared statements, which a
+transaction-mode pooler cannot keep.
+
+Set-up used (2026-12-21): `alembic upgrade head` against the direct URL, then the synthetic demo
+snapshot (`backend/demo/shelfmind-demo.db.gz`) copied table by table (15 tables, ids continued).
+The data is still synthetic and labelled so; imports of real files add to it.
+
+Schema changes: run `alembic upgrade head` with `DATABASE_URL` set to the direct URL (for example
+from `vercel env pull --environment development`) before deploying code that needs them.
+
+**Alternative without a database service:** SQLite seeded from the snapshot at startup
+(`DATABASE_URL=sqlite:////tmp/shelfmind.db`, `DATABASE_SEED_FILE=demo/shelfmind-demo.db.gz`).
+Vercel functions have no persistent disk, so changes then vanish whenever an instance is recycled.
+The previous value is kept in the API project as `SQLITE_DEMO_DATABASE_URL`: disconnect Neon and
+rename it back to `DATABASE_URL` to return to that mode.
 
 ## API project environment variables
 
 | Variable | Value |
 |---|---|
-| `DATABASE_URL` | `sqlite:////tmp/shelfmind.db` (demo) or a PostgreSQL URL |
-| `DATABASE_SEED_FILE` | `demo/shelfmind-demo.db.gz` (demo only) |
+| `DATABASE_URL` | Set by the Neon integration (pooled URL); any PostgreSQL URL works |
+| `DATABASE_SEED_FILE` | Only used with a SQLite `DATABASE_URL` (ignored with PostgreSQL) |
 | `AUTH_ENABLED` | `true` (required for any public deployment) |
 | `ENVIRONMENT` | `production` |
 | `SECRET_KEY` | ≥ 32 random characters (**sensitive**) |

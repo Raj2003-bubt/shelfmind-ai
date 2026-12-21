@@ -5,6 +5,24 @@ Newest entries first. Status words: **Verified** (tested and checked), **Complet
 
 ---
 
+## 2026-12-21 — Permanent database on the live site (Neon PostgreSQL) · Verified
+
+**Work.** Free Neon Postgres (`shelfmind-db`, region `iad1`) added from the Vercel Marketplace and
+connected to `shelfmind-ai-api`; migrations to `6c362268a791`; the synthetic demo snapshot copied in
+(15 tables, row counts identical, 135 s). Old SQLite setting kept as `SQLITE_DEMO_DATABASE_URL`.
+
+**Fix (`fbc942a`).** Hosted `postgres://` URLs now use psycopg 3 (SQLAlchemy would pick psycopg2,
+which is not installed), and prepared statements are off for the pooled endpoint.
+
+**Tests.** SQLite **138 passed, 1 skipped**; PostgreSQL **139 passed** (5 new URL tests). Live:
+`/health/db` reports PostgreSQL at head; overview unchanged (46,227 sales records); admin login 200;
+plan #2 built in 0.5 s and still present after a fresh production deployment.
+
+**Not run live:** a new forecast run, to keep the demo's forecast (made locally with gradient
+boosting, which the hosted runtime omits) as the one shown.
+
+---
+
 ## 2026-12-21 — Phases 6–12: transfers, overview, auth, QA, docs, production readiness · Verified
 
 **Phase 6 — Stock transfers (Verified).** `app/transfers/engine.py` matches surplus (above each
