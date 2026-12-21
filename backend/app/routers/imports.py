@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Path, Query, Upload
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth.deps import require_role
 from app.core.config import get_settings
 from app.db.session import get_db
 from app.ingestion.rows import ENTITY_SPECS
@@ -70,6 +71,7 @@ def list_entities() -> list[EntityColumns]:
 
 @router.post(
     "/{entity}",
+    dependencies=[Depends(require_role("analyst"))],
     response_model=ImportBatchDetail,
     status_code=status.HTTP_201_CREATED,
     summary="Upload a CSV or XLSX file",

@@ -1,17 +1,34 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { Header } from "../components/Header";
-import { Sidebar, TabKey } from "../components/Sidebar";
+import { Sidebar, TAB_KEYS, TabKey } from "../components/Sidebar";
 import { OverviewSection } from "../components/OverviewSection";
 import { SalesAnalyticsSection } from "../components/SalesAnalyticsSection";
 import { DemandForecastingSection } from "../components/DemandForecastingSection";
 import { InventoryHealthSection } from "../components/InventoryHealthSection";
 import { StockTransfersSection } from "../components/StockTransfersSection";
+import { DataImportSection } from "../components/data/DataImportSection";
 import { isDemoMode } from "../lib/api";
 
+/* The open tab lives in the URL hash (#inventory), so tabs can be linked and bookmarked. */
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+function tabFromHash(): TabKey {
+  const key = window.location.hash.replace(/^#/, "") as TabKey;
+  return TAB_KEYS.includes(key) ? key : "overview";
+}
+
+function selectTab(tab: TabKey) {
+  window.location.hash = tab === "overview" ? "" : tab;
+  window.scrollTo({ top: 0 });
+}
+
 export default function DashboardPage() {
-  const [currentTab, setCurrentTab] = useState<TabKey>("overview");
+  const currentTab = useSyncExternalStore(subscribeHash, tabFromHash, () => "overview" as TabKey);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
@@ -19,27 +36,23 @@ export default function DashboardPage() {
       {/* Sidebar Navigation */}
       <Sidebar
         currentTab={currentTab}
-        onSelectTab={(tab) => setCurrentTab(tab)}
+        onSelectTab={selectTab}
         isOpenMobile={isMobileOpen}
         onCloseMobile={() => setIsMobileOpen(false)}
       />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <Header
-          currentTab={currentTab}
-          onOpenMobile={() => setIsMobileOpen(true)}
-        />
+        <Header currentTab={currentTab} onOpenMobile={() => setIsMobileOpen(true)} />
 
         {/* Dynamic Section Container */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-          {currentTab === "overview" && (
-            <OverviewSection onNavigate={(tab) => setCurrentTab(tab)} />
-          )}
+          {currentTab === "overview" && <OverviewSection onNavigate={selectTab} />}
           {currentTab === "analytics" && <SalesAnalyticsSection />}
           {currentTab === "forecasting" && <DemandForecastingSection />}
           {currentTab === "inventory" && <InventoryHealthSection />}
           {currentTab === "transfers" && <StockTransfersSection />}
+          {currentTab === "data" && <DataImportSection />}
         </main>
 
         {/* Global Footer */}
@@ -48,12 +61,12 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2">
               <span className="font-semibold text-slate-400">ShelfMind AI</span>
               <span>&bull;</span>
-              <span>Monorepo Foundation (FastAPI + Next.js App Router)</span>
+              <span>Demand forecasting &amp; inventory optimisation</span>
             </div>
             <div className="text-[11px] text-slate-500">
               {isDemoMode()
                 ? "Demo mode • No backend connected; all figures are static synthetic illustrations"
-                : "Prototype • Sales analytics, forecasting and inventory plans from the configured API; stock transfers not yet implemented"}
+                : "Live • Every figure is computed by the ShelfMind API and labelled with its data source"}
             </div>
           </div>
         </footer>

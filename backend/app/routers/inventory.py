@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth.deps import require_role
 from app.db.session import get_db
 from app.inventory import service
 from app.inventory.schemas import InventoryPlanDetail, InventoryPlanItemOut, InventoryPlanOut, InventoryPlanRequest, Status
@@ -31,6 +32,7 @@ def _get_plan(db: Session, plan_id: int) -> InventoryPlan:
 
 @router.post(
     "/plans",
+    dependencies=[Depends(require_role("analyst"))],
     response_model=InventoryPlanDetail,
     status_code=status.HTTP_201_CREATED,
     summary="Build a replenishment plan from a forecast run and the latest inventory",

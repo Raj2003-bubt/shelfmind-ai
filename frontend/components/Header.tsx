@@ -3,7 +3,8 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { MenuIcon, RefreshIcon, ServerIcon } from "./Icons";
 import { TabKey } from "./Sidebar";
-import { getApiBaseUrl } from "../lib/api";
+import { getApiBaseUrl, isDemoMode } from "../lib/api";
+import { SignIn } from "./auth/SignIn";
 
 interface HeaderProps {
   currentTab: TabKey;
@@ -14,7 +15,7 @@ const tabTitles: Record<TabKey, { title: string; subtitle: string }> = {
   overview: {
     title: "Executive Overview",
     subtitle:
-      "High-level inventory health, stockout risk distribution, and platform telemetry",
+      "Forecast, stock health, stockout watchlist and transfers at a glance",
   },
   analytics: {
     title: "Sales & Velocity Analytics",
@@ -34,7 +35,11 @@ const tabTitles: Record<TabKey, { title: string; subtitle: string }> = {
   transfers: {
     title: "Inter-Store Stock Transfers",
     subtitle:
-      "Network rebalancing recommendations, transfer urgency, and freight routing optimizer",
+      "Surplus stock moved to stores that are out of stock or below their reorder point",
+  },
+  data: {
+    title: "Data Import",
+    subtitle: "Upload sales, stock, product, supplier and store files; review import history",
   },
 };
 
@@ -152,7 +157,7 @@ export function Header({ currentTab, onOpenMobile }: HeaderProps) {
               Hidden on Sales Analytics and Demand Forecasting, which have their own store filters. */}
           <div
             className={`${
-              currentTab === "analytics" || currentTab === "forecasting" || currentTab === "inventory" ? "hidden" : "hidden lg:flex"
+              isDemoMode() && currentTab === "overview" ? "hidden lg:flex" : "hidden"
             } items-center gap-1.5`}
             title="Store-level filtering will be enabled when live POS data is integrated"
           >
@@ -225,20 +230,13 @@ export function Header({ currentTab, onOpenMobile }: HeaderProps) {
           </button>
 
           {/* Demo Environment Badge — visible from 1024px+ */}
-          <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20 whitespace-nowrap">
-            DEMO ENV
-          </div>
-
-          {/* User Profile Avatar Mockup */}
-          <div className="flex items-center gap-2 pl-1 sm:pl-2 border-l border-slate-800">
-            <div
-              className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-sky-500 flex items-center justify-center text-xs font-bold text-white shadow-sm ring-1 ring-slate-700"
-              aria-label="User avatar placeholder"
-              role="img"
-            >
-              IP
+          {isDemoMode() && (
+            <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20 whitespace-nowrap">
+              DEMO ENV
             </div>
-          </div>
+          )}
+
+          <SignIn />
         </div>
       </div>
     </header>

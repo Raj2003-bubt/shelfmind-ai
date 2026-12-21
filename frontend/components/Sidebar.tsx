@@ -7,6 +7,7 @@ import {
   ForecastIcon,
   InventoryIcon,
   TransfersIcon,
+  UploadIcon,
   XIcon,
 } from "./Icons";
 import { isDemoMode } from "../lib/api";
@@ -16,7 +17,10 @@ export type TabKey =
   | "analytics"
   | "forecasting"
   | "inventory"
-  | "transfers";
+  | "transfers"
+  | "data";
+
+export const TAB_KEYS: TabKey[] = ["overview", "analytics", "forecasting", "inventory", "transfers", "data"];
 
 interface SidebarProps {
   currentTab: TabKey;
@@ -60,8 +64,14 @@ const navItems: NavItem[] = [
   {
     key: "transfers",
     label: "Stock Transfers",
-    badge: "Planned",
+    badge: isDemoMode() ? "Demo" : "Live API",
     icon: TransfersIcon,
+  },
+  {
+    key: "data",
+    label: "Data Import",
+    badge: isDemoMode() ? "API only" : undefined,
+    icon: UploadIcon,
   },
 ];
 
@@ -126,10 +136,10 @@ export function Sidebar({
         {/* Phase Pill */}
         <div className="px-5 py-3 border-b border-slate-800/60 bg-slate-950/40">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400 font-medium">Phase 1 Foundation</span>
+            <span className="text-slate-400 font-medium">{isDemoMode() ? "Demo build" : "Connected"}</span>
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              v0.1.0 Active
+              v1.0.0
             </span>
           </div>
         </div>
@@ -192,7 +202,7 @@ export function Sidebar({
             <p className="text-[11px] text-slate-400 leading-relaxed">
               {isDemoMode()
                 ? "No backend, POS feed, database or inference model is attached. All figures are static illustrations."
-                : "Sales Analytics, Demand Forecasting and Inventory Health read the configured API and label every result with its data source. Stock Transfers still shows a synthetic illustration."}
+                : "Every tab reads the configured API and labels results with their data source (synthetic or imported)."}
             </p>
           </div>
         </div>

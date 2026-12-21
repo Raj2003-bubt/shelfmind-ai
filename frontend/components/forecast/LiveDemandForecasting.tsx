@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { ForecastIcon, RefreshIcon } from "../Icons";
 import type { DataSource, StoreOption } from "../../lib/analytics";
-import { apiGet } from "../../lib/http";
+import { actionError, apiGet } from "../../lib/http";
 import {
   type ForecastRun,
   type ForecastRunDetail,
@@ -303,7 +303,7 @@ export function LiveDemandForecasting() {
       })
       .catch((err) => {
         setRunning(false);
-        setRunError(errorText(err));
+        setRunError(actionError(err));
       });
   }
 

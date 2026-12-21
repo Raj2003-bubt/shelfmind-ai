@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { InventoryIcon, RefreshIcon } from "../Icons";
 import type { DataSource, StoreOption } from "../../lib/analytics";
 import { type ForecastRun, type Page, listRuns } from "../../lib/forecast";
-import { apiGet } from "../../lib/http";
+import { actionError, apiGet } from "../../lib/http";
 import {
   type GroupSummary,
   type InventoryPlan,
@@ -463,7 +463,7 @@ export function LiveInventoryHealth() {
       })
       .catch((err) => {
         setBuilding(false);
-        setBuildError(errorText(err));
+        setBuildError(actionError(err));
       });
   }
 

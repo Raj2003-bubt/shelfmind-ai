@@ -3,6 +3,7 @@
  * Only used when NEXT_PUBLIC_API_URL is configured (see lib/api.ts).
  */
 import { getApiBaseUrl } from "./api";
+import { getSession, setSession } from "./auth";
 
 export type ParamValue = string | number | string[] | undefined | null;
 
@@ -54,15 +55,18 @@ async function request<T>(
   if (base === null) {
     throw new ApiError("No backend configured (demo mode).", null);
   }
+  const session = getSession();
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(buildUrl(base, path, params), {
       method,
       headers: {
         Accept: "application/json",
-        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
+        ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
       signal,
     });
   } catch (err) {
@@ -70,6 +74,7 @@ async function request<T>(
     throw new ApiError("The ShelfMind API could not be reached.", null);
   }
   if (!res.ok) {
+    if (res.status === 401 && session) setSession(null); // token expired or revoked
     let parsed: unknown = null;
     try {
       parsed = await res.json();
@@ -89,4 +94,17 @@ export function apiGet<T>(path: string, params: Record<string, ParamValue> = {},
 /** POST a JSON body to the configured backend. */
 export function apiPost<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   return request<T>("POST", path, {}, body, signal);
+}
+
+/** POST a multipart form (file upload) to the configured backend. */
+export function apiUpload<T>(path: string, params: Record<string, ParamValue>, form: FormData): Promise<T> {
+  return request<T>("POST", path, params, form);
+}
+
+/** A friendlier message for permission errors on actions that change data. */
+export function actionError(err: unknown): string {
+  if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+    return `${err.message} Use “Sign in” at the top right with an analyst account.`;
+  }
+  return err instanceof Error ? err.message : "Unexpected error.";
 }

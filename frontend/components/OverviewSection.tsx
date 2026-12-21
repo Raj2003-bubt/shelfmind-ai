@@ -9,12 +9,19 @@ import {
   TransfersIcon,
 } from "./Icons";
 import { TabKey } from "./Sidebar";
+import { isDemoMode } from "../lib/api";
+import { LiveOverview } from "./overview/LiveOverview";
 
 interface OverviewSectionProps {
   onNavigate: (tab: TabKey) => void;
 }
 
+/** Overview tab: live from GET /api/v1/overview when a backend is configured, a labelled illustration otherwise. */
 export function OverviewSection({ onNavigate }: OverviewSectionProps) {
+  return isDemoMode() ? <DemoOverview onNavigate={onNavigate} /> : <LiveOverview onNavigate={onNavigate} />;
+}
+
+function DemoOverview({ onNavigate }: OverviewSectionProps) {
   return (
     <div className="space-y-6">
       {/* Platform Banner */}

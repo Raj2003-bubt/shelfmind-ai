@@ -16,7 +16,12 @@ from __future__ import annotations
 import warnings
 
 import numpy as np
-from sklearn.ensemble import HistGradientBoostingRegressor
+try:  # scikit-learn is optional: without it the GBM model is reported as unavailable.
+    from sklearn.ensemble import HistGradientBoostingRegressor
+
+    AVAILABLE = True
+except ImportError:  # pragma: no cover - exercised only in slim deployments
+    AVAILABLE = False
 
 SEASON = 7
 MIN_HISTORY = 56  # days of history needed before an origin can be used for training
@@ -132,6 +137,8 @@ def fit_predict(Y: np.ndarray, weekday0: int, origin: int, horizon: int) -> np.n
     every series. Returns an array (series x horizon), or None when there is too
     little history to train.
     """
+    if not AVAILABLE:
+        return None
     X_train, y_train = training_set(Y, weekday0, origin, horizon)
     if y_train.size < 200:
         return None

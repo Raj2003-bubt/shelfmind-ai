@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth.deps import require_role
 from app.db.session import get_db
 from app.forecasting import service
 from app.forecasting.models import ALL_MODELS
@@ -52,6 +53,7 @@ def list_models() -> list[ModelInfo]:
 
 @router.post(
     "/runs",
+    dependencies=[Depends(require_role("analyst"))],
     response_model=ForecastRunDetail,
     status_code=status.HTTP_201_CREATED,
     summary="Train, backtest and forecast (synchronous)",

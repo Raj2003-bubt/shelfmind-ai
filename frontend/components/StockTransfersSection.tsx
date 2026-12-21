@@ -2,8 +2,15 @@
 
 import React from "react";
 import { TransfersIcon } from "./Icons";
+import { isDemoMode } from "../lib/api";
+import { LiveStockTransfers } from "./transfers/LiveStockTransfers";
 
+/** Stock Transfers tab: live from the API when a backend is configured, a labelled illustration otherwise. */
 export function StockTransfersSection() {
+  return isDemoMode() ? <DemoStockTransfers /> : <LiveStockTransfers />;
+}
+
+function DemoStockTransfers() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
@@ -11,17 +18,17 @@ export function StockTransfersSection() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-              MODULE: MULTI-LOCATION STOCK REDISTRIBUTION
+              DEMO MODE
             </span>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400">
-              OPTIMIZATION PROTOTYPE
+              STATIC ILLUSTRATION · NOT FROM DATA
             </span>
           </div>
           <h2 className="text-xl font-bold text-slate-100">
             Lateral Transshipment &amp; Inter-Store Balancing
           </h2>
           <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-            Formulated as a min-cost network flow problem. Matches stores suffering stockout risks with nearby stores carrying excess safety stock, reducing supplier emergency purchase surcharges.
+            Invented example rows. With a backend connected, transfers are computed from the latest inventory plan: stores above their order-up-to level send surplus to stores that are out of stock or below their reorder point.
           </p>
         </div>
 
@@ -29,7 +36,7 @@ export function StockTransfersSection() {
           <button
             type="button"
             disabled
-            title="Transfer execution is disabled in the Foundation phase"
+            title="Illustration only"
             className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-500 border border-slate-700/60 cursor-not-allowed opacity-80"
           >
             Execute All Approved (Disabled)
