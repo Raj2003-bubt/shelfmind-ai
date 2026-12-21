@@ -1,0 +1,4 @@
+# Optional: enables the global gradient-boosting forecast model.
+# Without it the other six models still run (see app/forecasting/gbm.py).
+-r requirements.txt
+scikit-learn==1.9.1

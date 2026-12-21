@@ -16,9 +16,7 @@ openpyxl==3.1.5
 
 # Forecasting
 numpy==2.5.5
-scikit-learn==1.9.1
 
-# Testing
-httpx==0.28.0
-pytest==8.3.3
-pytest-asyncio==0.24.0
+# Runtime only. Optional extras:
+#   requirements-ml.txt   scikit-learn for the gradient-boosting model
+#   requirements-dev.txt  everything above + scikit-learn + test tools

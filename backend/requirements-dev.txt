@@ -1,0 +1,5 @@
+# Development and CI: runtime + gradient boosting + tests.
+-r requirements-ml.txt
+httpx==0.28.0
+pytest==8.3.3
+pytest-asyncio==0.24.0

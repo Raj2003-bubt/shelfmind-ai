@@ -138,7 +138,7 @@ export function LiveStockTransfers() {
             <Kpi
               label="Urgent items fixed"
               value={`${s.urgent_resolved} / ${s.urgent_receivers}`}
-              hint={`${s.stockouts_covered} stockouts covered`}
+              hint={`urgent items receiving stock · ${s.stockouts_covered} stockouts covered`}
             />
             <Kpi
               label="Supplier order units"
