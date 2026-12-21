@@ -8,8 +8,9 @@ ShelfMind deploys as **two Vercel projects from this repository**:
 | Dashboard | `frontend` | Next.js | The dashboard; installable as an app (PWA) |
 
 **Live:** dashboard https://shelfmind-ai-vercel-deployment-connected-prantom.vercel.app · API https://shelfmind-ai-api-vercel-deployment-connected-prantom.vercel.app (Vercel team of `raj2003-bubt`).
-Sign-in (and with it imports, forecast runs and plan building) is off until `SECRET_KEY`,
-`ADMIN_USERNAME` and `ADMIN_PASSWORD` are added to the API project and it is redeployed; reads work.
+Reads are public; imports, forecast runs and plan building need sign-in (admin account created at
+startup from the API project's `ADMIN_USERNAME`/`ADMIN_PASSWORD`; values kept in the git-ignored
+`backend/.env.production.local`). Changes live only until the function instance is recycled.
 
 ## Hosted demo database
 

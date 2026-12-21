@@ -30,7 +30,8 @@ scikit-learn 15.5 s. PWA manifest and icons. CI workflow written.
 **Deployed (Verified):** dashboard https://shelfmind-ai-vercel-deployment-connected-prantom.vercel.app · API https://shelfmind-ai-api-vercel-deployment-connected-prantom.vercel.app (`/docs`). Two new projects in the
 owner's own Vercel team; `shelfmindai2026` untouched. Fix found while deploying: a `pyproject.toml`
 holding only pytest settings made Vercel install no dependencies, so the settings moved to
-`pytest.ini`. Writes stay closed (401/503) until `SECRET_KEY` and an admin account are set.
+`pytest.ini`. Sign-in enabled (`SECRET_KEY`, admin account, `ENVIRONMENT=production`); live check:
+admin login 200, plan built with the token in 0.8 s, 401 without a token or with a wrong password.
 
 **Blocked:**
 - CI workflow push: the GitHub token lacks the `workflow` scope; the file is kept locally.
