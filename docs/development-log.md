@@ -33,8 +33,8 @@ holding only pytest settings made Vercel install no dependencies, so the setting
 `pytest.ini`. Sign-in enabled (`SECRET_KEY`, admin account, `ENVIRONMENT=production`); live check:
 admin login 200, plan built with the token in 0.8 s, 401 without a token or with a wrong password.
 
-**Blocked:**
-- CI workflow push: the GitHub token lacks the `workflow` scope; the file is kept locally.
+**CI (Verified):** pushed once the owner granted the `workflow` scope; first run green — backend
+tests on SQLite and PostgreSQL 17, `alembic check`, frontend lint/types/build (about 1 min each).
 
 **Limitations:** hosted demo data is synthetic and resets when the function restarts; transfers
 ignore transport cost; tokens cannot be revoked individually.

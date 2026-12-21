@@ -66,5 +66,5 @@ would add nothing but maintenance.
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs backend tests on SQLite and PostgreSQL 17, `alembic check`, and the
-frontend lint, type check and build. Pushing it needs a GitHub token with the `workflow` scope
-(`gh auth refresh -h github.com -s workflow`).
+frontend lint, type check and build on every push to `master` and every pull request. Changing
+workflow files needs a GitHub token with the `workflow` scope (`gh auth refresh -h github.com -s workflow`).
