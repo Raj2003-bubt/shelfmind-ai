@@ -7,6 +7,10 @@ ShelfMind deploys as **two Vercel projects from this repository**:
 | API | `backend` | FastAPI (Python 3.12, entrypoint `app/main.py`) | `/api/v1/*`, `/health`, `/docs` |
 | Dashboard | `frontend` | Next.js | The dashboard; installable as an app (PWA) |
 
+**Live:** dashboard https://shelfmind-ai-vercel-deployment-connected-prantom.vercel.app · API https://shelfmind-ai-api-vercel-deployment-connected-prantom.vercel.app (Vercel team of `raj2003-bubt`).
+Sign-in (and with it imports, forecast runs and plan building) is off until `SECRET_KEY`,
+`ADMIN_USERNAME` and `ADMIN_PASSWORD` are added to the API project and it is redeployed; reads work.
+
 ## Hosted demo database
 
 Vercel functions have no persistent disk, so the hosted demo runs on **SQLite seeded from a

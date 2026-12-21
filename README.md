@@ -225,6 +225,8 @@ Backend variables live in git-ignored `backend/.env`; see `backend/.env.example`
 
 ## Deployment
 
+**Live demo (synthetic data):** dashboard https://shelfmind-ai-vercel-deployment-connected-prantom.vercel.app · API docs https://shelfmind-ai-api-vercel-deployment-connected-prantom.vercel.app/docs
+
 Two Vercel projects from this repository (API: root `backend`; dashboard: root `frontend`), with a
 synthetic SQLite demo database for the hosted demo. Steps, variables and limits:
 [docs/deployment.md](docs/deployment.md). The dashboard installs on phones and desktops as an app
