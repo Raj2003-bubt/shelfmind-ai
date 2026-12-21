@@ -6,6 +6,7 @@
 import type { DataSource } from "./analytics";
 import type { Page } from "./forecast";
 import type { InventoryPlan, PlanItem } from "./inventory";
+import { getApiBaseUrl } from "./api";
 import { apiGet, apiPost, apiUpload } from "./http";
 
 /* --- Transfers --- */
@@ -62,6 +63,16 @@ export function fetchTransfers(
   signal?: AbortSignal,
 ): Promise<TransferPlan> {
   return apiGet("/api/v1/transfers", params, signal);
+}
+
+/** Direct download link for the suggested transfers as CSV (public read endpoint). */
+export function transfersCsvUrl(params: { plan_id?: number; min_units: number; store?: string }): string | null {
+  const base = getApiBaseUrl();
+  if (base === null) return null;
+  const q = new URLSearchParams({ min_units: String(params.min_units) });
+  if (params.plan_id !== undefined) q.set("plan_id", String(params.plan_id));
+  if (params.store) q.set("store", params.store);
+  return `${base.replace(/\/+$/, "")}/api/v1/transfers/export.csv?${q}`;
 }
 
 /* --- Overview --- */

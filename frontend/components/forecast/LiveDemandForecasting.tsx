@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ForecastIcon, RefreshIcon } from "../Icons";
+import { DownloadIcon, ForecastIcon, RefreshIcon } from "../Icons";
 import type { DataSource, StoreOption } from "../../lib/analytics";
 import { actionError, apiGet } from "../../lib/http";
 import {
@@ -16,12 +16,14 @@ import {
   createRun,
   fetchRun,
   fetchSeriesDetail,
+  forecastCsvUrl,
   listRuns,
   listSeries,
 } from "../../lib/forecast";
 import { DataSourceBadge, Kpi, Notice, Panel, SELECT_CLS, Segmented, StatusCard } from "../analytics/ui";
 import { fmtDate, fmtDec, fmtInt, fmtPctChange, fmtShare } from "../analytics/format";
 import { ForecastChart } from "./ForecastChart";
+import { toast } from "../../lib/toast";
 
 type Loaded<T> = { key: string; data: T } | { key: string; error: string };
 
@@ -298,6 +300,7 @@ export function LiveDemandForecasting() {
           setRunError(run.message ?? `Run ${run.id} ${run.status}.`);
           return;
         }
+        toast(`Forecast run #${run.id} finished`, `${run.horizon_days} days ahead for every store and product, with backtested model choice.`);
         selectRun(run.id);
         setListReload((n) => n + 1);
       })
@@ -400,6 +403,16 @@ export function LiveDemandForecasting() {
               ))}
             </select>
           </label>
+        )}
+        {runId !== null && forecastCsvUrl(runId) && runs.some((r) => r.id === runId && r.status === "completed") && (
+          <a
+            href={forecastCsvUrl(runId)!}
+            download
+            className="inline-flex items-center gap-2 rounded-lg border border-lamp/40 px-3 py-2 text-xs font-semibold text-lamp-soft hover:bg-lamp/10"
+          >
+            <DownloadIcon className="h-3.5 w-3.5" />
+            Download forecast (CSV)
+          </a>
         )}
       </div>
 

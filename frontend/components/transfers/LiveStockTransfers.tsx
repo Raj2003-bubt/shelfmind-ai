@@ -5,7 +5,8 @@ import type { StoreOption } from "../../lib/analytics";
 import { apiGet } from "../../lib/http";
 import { type InventoryPlan, listPlans } from "../../lib/inventory";
 import type { Page } from "../../lib/forecast";
-import { type TransferPlan, fetchTransfers } from "../../lib/operations";
+import { type TransferPlan, fetchTransfers, transfersCsvUrl } from "../../lib/operations";
+import { DownloadIcon } from "../Icons";
 import { DataSourceBadge, Kpi, Notice, Panel, SELECT_CLS, StatusCard } from "../analytics/ui";
 import { fmtDate, fmtDec, fmtInt, fmtMoney, fmtShare } from "../analytics/format";
 
@@ -117,6 +118,16 @@ export function LiveStockTransfers() {
                 ))}
               </select>
             </label>
+            {data && data.transfers.length > 0 && transfersCsvUrl({ plan_id: shownPlanId ?? undefined, min_units: minUnits, store: store || undefined }) && (
+              <a
+                href={transfersCsvUrl({ plan_id: shownPlanId ?? undefined, min_units: minUnits, store: store || undefined })!}
+                download
+                className="inline-flex items-center gap-2 rounded-lg border border-lamp/40 px-3 py-2 text-xs font-semibold text-lamp-soft hover:bg-lamp/10"
+              >
+                <DownloadIcon className="h-3.5 w-3.5" />
+                Download transfers (CSV)
+              </a>
+            )}
           </div>
         </div>
       </div>

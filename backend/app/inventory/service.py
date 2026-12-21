@@ -19,6 +19,8 @@ from app.inventory.schemas import (
     InventoryPlanItemOut,
     InventoryPlanOut,
     InventoryPlanRequest,
+    PolicyFigures,
+    WhatIfOut,
 )
 from app.models import (
     Category,
@@ -453,3 +455,93 @@ def item_detail(db: Session, plan: InventoryPlan, item_id: int) -> InventoryPlan
         _items_query().where(InventoryPlanItem.plan_id == plan.id, InventoryPlanItem.id == item_id)
     ).first()
     return _item_out(row) if row else None
+
+
+def what_if(
+    db: Session,
+    plan: InventoryPlan,
+    item_id: int,
+    *,
+    service_level: float | None,
+    lead_time_days: float | None,
+    lead_time_std_days: float | None,
+    review_period_days: int | None,
+) -> WhatIfOut | None:
+    """Recalculate one plan item with different policy inputs, using the same forecast,
+    forecast error and stock position as the plan. Nothing is saved."""
+    item = db.get(InventoryPlanItem, item_id)
+    if item is None or item.plan_id != plan.id:
+        return None
+    rmse = hist_mean = None
+    forecast = np.zeros(0)
+    if item.forecast_series_id is not None:
+        row = db.execute(
+            select(ForecastSeries.history_mean_28, ForecastModelScore.rmse)
+            .outerjoin(
+                ForecastModelScore,
+                and_(
+                    ForecastModelScore.series_id == ForecastSeries.id,
+                    ForecastModelScore.model == ForecastSeries.selected_model,
+                ),
+            )
+            .where(ForecastSeries.id == item.forecast_series_id)
+        ).first()
+        if row is not None:
+            hist_mean, rmse = row
+        forecast = np.asarray(
+            db.scalars(
+                select(ForecastPoint.forecast)
+                .where(ForecastPoint.series_id == item.forecast_series_id)
+                .order_by(ForecastPoint.forecast_date)
+            ).all(),
+            dtype=float,
+        )
+
+    inputs = {
+        "service_level": item.service_level if service_level is None else service_level,
+        "lead_time_days": item.lead_time_days if lead_time_days is None else lead_time_days,
+        "lead_time_std_days": item.lead_time_std_days if lead_time_std_days is None else lead_time_std_days,
+        "review_period_days": item.review_period_days if review_period_days is None else review_period_days,
+    }
+    result = compute_policy(
+        PolicyInput(
+            forecast=forecast,
+            error_std=rmse,
+            lead_time_days=float(inputs["lead_time_days"]),
+            lead_time_std_days=float(inputs["lead_time_std_days"]),
+            review_period_days=int(inputs["review_period_days"]),
+            service_level=float(inputs["service_level"]),
+            on_hand=item.on_hand,
+            on_order=item.on_order or 0,
+            excess_days=int(plan.params.get("excess_days", 60)),
+            unit_cost=item.unit_cost,
+            history_mean_daily=hist_mean,
+        )
+    )
+    stored = PolicyFigures(
+        **{k: getattr(item, k) for k in PolicyFigures.model_fields},
+    )
+    recalculated = PolicyFigures(
+        **inputs,
+        avg_daily_forecast=round(result.avg_daily_forecast, 3),
+        error_std=round(result.error_std, 3),
+        safety_stock_lead_time=round(result.safety_stock_lead_time, 2),
+        safety_stock=round(result.safety_stock, 2),
+        reorder_point=round(result.reorder_point, 2),
+        order_up_to=round(result.order_up_to, 2),
+        recommended_order_qty=result.recommended_order_qty,
+        recommended_order_value=result.recommended_order_value,
+        days_of_cover=result.days_of_cover,
+        status=result.status,
+    )
+    return WhatIfOut(item_id=item.id, plan=stored, what_if=recalculated, flags=result.flags)
+
+
+def order_rows(db: Session, plan: InventoryPlan) -> list[InventoryPlanItemOut]:
+    """Items with something to order, grouped by supplier, then store and SKU."""
+    rows = db.execute(
+        _items_query()
+        .where(InventoryPlanItem.plan_id == plan.id, InventoryPlanItem.recommended_order_qty > 0)
+        .order_by(Supplier.code.asc().nulls_last(), Store.code, Product.sku)
+    ).all()
+    return [_item_out(r) for r in rows]

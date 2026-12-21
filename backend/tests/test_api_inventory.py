@@ -158,3 +158,75 @@ def test_plan_without_snapshots_reports_no_snapshot(client):
     plan = client.post("/api/v1/inventory/plans", json={}).json()
     assert plan["status_counts"]["no_snapshot"] == 4
     assert plan["inventory_data_source"] == "none" and plan["message"]
+
+
+FIGURES = [
+    "safety_stock_lead_time", "safety_stock", "reorder_point", "order_up_to", "recommended_order_qty",
+    "recommended_order_value", "days_of_cover", "status", "avg_daily_forecast", "error_std",
+]
+
+
+def test_what_if_without_changes_reproduces_the_plan(client, setup):
+    plan = client.post("/api/v1/inventory/plans", json={}).json()
+    for item in items_by_key(client, plan["id"]).values():
+        r = client.get(f"/api/v1/inventory/plans/{plan['id']}/items/{item['id']}/what-if")
+        assert r.status_code == 200, r.text
+        body = r.json()
+        for key in FIGURES:
+            assert body["what_if"][key] == pytest.approx(body["plan"][key], abs=0.01), (item["sku"], key)
+            assert body["plan"][key] == pytest.approx(item[key], abs=0.01)
+
+
+def test_what_if_responds_to_service_level_and_lead_time(client, setup):
+    plan = client.post("/api/v1/inventory/plans", json={}).json()
+    item = items_by_key(client, plan["id"])[("S1", "A1")]
+    url = f"/api/v1/inventory/plans/{plan['id']}/items/{item['id']}/what-if"
+
+    low = client.get(url, params={"service_level": 0.8}).json()["what_if"]
+    high = client.get(url, params={"service_level": 0.99}).json()["what_if"]
+    assert high["safety_stock"] > low["safety_stock"] and high["reorder_point"] > low["reorder_point"]
+    # Safety stock scales with z when nothing else changes.
+    z = NormalDist().inv_cdf
+    assert high["safety_stock"] / low["safety_stock"] == pytest.approx(z(0.99) / z(0.8), rel=0.01)
+
+    longer = client.get(url, params={"lead_time_days": item["lead_time_days"] + 7}).json()["what_if"]
+    assert longer["reorder_point"] > item["reorder_point"] and longer["lead_time_days"] == item["lead_time_days"] + 7
+    # Nothing is saved.
+    assert client.get(f"/api/v1/inventory/plans/{plan['id']}/items/{item['id']}").json()["reorder_point"] == item["reorder_point"]
+
+
+def test_what_if_validation_and_unknown_items(client, setup):
+    plan = client.post("/api/v1/inventory/plans", json={}).json()
+    item = next(iter(items_by_key(client, plan["id"]).values()))
+    url = f"/api/v1/inventory/plans/{plan['id']}/items/{item['id']}/what-if"
+    assert client.get(url, params={"service_level": 1.0}).status_code == 422
+    assert client.get(url, params={"review_period_days": 0}).status_code == 422
+    assert client.get(f"/api/v1/inventory/plans/{plan['id']}/items/999999/what-if").status_code == 404
+    other = client.post("/api/v1/inventory/plans", json={}).json()
+    assert client.get(f"/api/v1/inventory/plans/{other['id']}/items/{item['id']}/what-if").status_code == 404
+
+
+def test_order_list_csv(client, setup):
+    import csv
+    import io
+
+    plan = client.post("/api/v1/inventory/plans", json={}).json()
+    r = client.get(f"/api/v1/inventory/plans/{plan['id']}/orders.csv")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/csv")
+    assert f"shelfmind-orders-plan-{plan['id']}-" in r.headers["content-disposition"]
+    text = r.content.decode("utf-8")
+    assert text.startswith("\ufeff")
+    rows = list(csv.DictReader(io.StringIO(text.lstrip("\ufeff"))))
+    ordering = [i for i in items_by_key(client, plan["id"]).values() if i["recommended_order_qty"] > 0]
+    assert len(rows) == len(ordering) > 0
+    assert sum(int(r["order_qty"]) for r in rows) == plan["recommended_order_units"]
+    assert {r["data_source"] for r in rows} == {"synthetic"}
+    assert client.get("/api/v1/inventory/plans/999/orders.csv").status_code == 404
+
+
+def test_csv_cells_cannot_become_formulas():
+    from app.csv_export import _cell
+
+    assert _cell("=SUM(A1)") == "'=SUM(A1)" and _cell("+1") == "'+1" and _cell("@x") == "'@x"
+    assert _cell("Rice 5kg") == "Rice 5kg" and _cell(-3) == -3 and _cell(None) == "" and _cell(True) == "yes"

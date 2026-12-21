@@ -10,6 +10,8 @@ import { InventoryHealthSection } from "../../components/InventoryHealthSection"
 import { StockTransfersSection } from "../../components/StockTransfersSection";
 import { DataImportSection } from "../../components/imports/DataImportSection";
 import { isDemoMode } from "../../lib/api";
+import { hashTab } from "../../lib/nav";
+import { Toaster } from "../../components/Toaster";
 
 /* The open tab lives in the URL hash (#inventory), so tabs can be linked and bookmarked. */
 function subscribeHash(onChange: () => void) {
@@ -18,7 +20,7 @@ function subscribeHash(onChange: () => void) {
 }
 
 function tabFromHash(): TabKey {
-  const key = window.location.hash.replace(/^#/, "") as TabKey;
+  const key = hashTab() as TabKey;
   return TAB_KEYS.includes(key) ? key : "overview";
 }
 
@@ -43,16 +45,18 @@ export default function DashboardPage() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <Header currentTab={currentTab} onOpenMobile={() => setIsMobileOpen(true)} />
+        <Header currentTab={currentTab} onOpenMobile={() => setIsMobileOpen(true)} onSelectTab={selectTab} />
 
         {/* Dynamic Section Container */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-          {currentTab === "overview" && <OverviewSection onNavigate={selectTab} />}
-          {currentTab === "analytics" && <SalesAnalyticsSection />}
-          {currentTab === "forecasting" && <DemandForecastingSection />}
-          {currentTab === "inventory" && <InventoryHealthSection />}
-          {currentTab === "transfers" && <StockTransfersSection />}
-          {currentTab === "data" && <DataImportSection />}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <div key={currentTab} className="tab-enter space-y-6">
+            {currentTab === "overview" && <OverviewSection onNavigate={selectTab} />}
+            {currentTab === "analytics" && <SalesAnalyticsSection />}
+            {currentTab === "forecasting" && <DemandForecastingSection />}
+            {currentTab === "inventory" && <InventoryHealthSection />}
+            {currentTab === "transfers" && <StockTransfersSection />}
+            {currentTab === "data" && <DataImportSection />}
+          </div>
         </main>
 
         {/* Global Footer */}
@@ -71,6 +75,7 @@ export default function DashboardPage() {
           </div>
         </footer>
       </div>
+      <Toaster />
     </div>
   );
 }

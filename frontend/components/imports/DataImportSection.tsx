@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { isDemoMode } from "../../lib/api";
+import { toast } from "../../lib/toast";
 import { actionError } from "../../lib/http";
 import type { Page } from "../../lib/forecast";
 import {
@@ -67,6 +68,11 @@ function LiveDataImport() {
       .then((r) => {
         setResult(r);
         setReload((n) => n + 1);
+        toast(
+          r.rows_rejected > 0 ? `Imported with ${r.rows_rejected} rows rejected` : "Import finished",
+          `${r.rows_inserted} new, ${r.rows_updated} updated${r.rows_rejected > 0 ? `, ${r.rows_rejected} rejected (listed below)` : ""}.`,
+          r.rows_rejected > 0 ? "warn" : "done",
+        );
       })
       .catch((err) => setError(actionError(err)))
       .finally(() => setBusy(false));

@@ -4,6 +4,7 @@
  */
 import type { DataSource } from "./analytics";
 import type { Page } from "./forecast";
+import { getApiBaseUrl } from "./api";
 import { apiGet, apiPost } from "./http";
 
 export type ItemStatus =
@@ -147,4 +148,46 @@ export function fetchItem(planId: number, itemId: number, signal?: AbortSignal):
 
 export function createPlan(body: PlanRequest): Promise<InventoryPlanDetail> {
   return apiPost(`${BASE}/plans`, body);
+}
+
+/** Plan figures and what-if figures for one item (GET .../what-if; nothing is saved). */
+export interface PolicyFigures {
+  service_level: number;
+  lead_time_days: number;
+  lead_time_std_days: number;
+  review_period_days: number;
+  avg_daily_forecast: number;
+  error_std: number;
+  safety_stock_lead_time: number;
+  safety_stock: number;
+  reorder_point: number;
+  order_up_to: number;
+  recommended_order_qty: number;
+  recommended_order_value: number | null;
+  days_of_cover: number | null;
+  status: ItemStatus;
+}
+
+export interface WhatIf {
+  item_id: number;
+  plan: PolicyFigures;
+  what_if: PolicyFigures;
+  flags: string[];
+}
+
+export interface WhatIfInputs {
+  service_level: number;
+  lead_time_days: number;
+  lead_time_std_days: number;
+  review_period_days: number;
+}
+
+export function fetchWhatIf(planId: number, itemId: number, inputs: WhatIfInputs, signal?: AbortSignal): Promise<WhatIf> {
+  return apiGet(`${BASE}/plans/${planId}/items/${itemId}/what-if`, { ...inputs }, signal);
+}
+
+/** Direct download link for a plan's order list (public read endpoint). */
+export function ordersCsvUrl(planId: number): string | null {
+  const base = getApiBaseUrl();
+  return base === null ? null : `${base.replace(/\/+$/, "")}${BASE}/plans/${planId}/orders.csv`;
 }

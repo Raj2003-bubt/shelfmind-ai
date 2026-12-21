@@ -8,10 +8,12 @@ endpoints read saved runs. Methodology: docs/forecasting-methodology.md.
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.auth.deps import require_role
+from app.csv_export import csv_response
 from app.db.session import get_db
 from app.forecasting import service
 from app.forecasting.models import ALL_MODELS
@@ -24,7 +26,7 @@ from app.forecasting.schemas import (
     ForecastTotals,
     ModelInfo,
 )
-from app.models import ForecastRun
+from app.models import ForecastPoint, ForecastRun, ForecastSeries, Product, Store
 from app.schemas import Page
 
 router = APIRouter(prefix="/api/v1/forecast", tags=["Demand Forecasting"])
@@ -134,3 +136,38 @@ def get_run_totals(
     history_days: Annotated[int, Query(ge=7, le=365)] = 56,
 ) -> ForecastTotals:
     return service.run_totals(db, _completed(db, run_id), history_days)
+
+
+FORECAST_COLUMNS = [
+    "store_code", "store_name", "sku", "product", "date", "forecast_units", "lower_80", "upper_80", "model",
+    "data_source",
+]
+
+
+@router.get(
+    "/runs/{run_id}/forecast.csv",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}}, "description": "Daily forecast per store x SKU as CSV"}},
+    summary="Download a run's daily forecast per store x SKU, with the 80% interval where available",
+)
+def download_forecast(run_id: int, db: DB) -> Response:
+    run = _completed(db, run_id)
+    rows = db.execute(
+        select(
+            Store.code, Store.name, Product.sku, Product.name, ForecastPoint.forecast_date, ForecastPoint.forecast,
+            ForecastPoint.lower, ForecastPoint.upper, ForecastSeries.selected_model,
+        )
+        .join(ForecastSeries, ForecastSeries.id == ForecastPoint.series_id)
+        .join(Store, Store.id == ForecastSeries.store_id)
+        .join(Product, Product.id == ForecastSeries.product_id)
+        .where(ForecastSeries.run_id == run.id)
+        .order_by(Store.code, Product.sku, ForecastPoint.forecast_date)
+    ).all()
+    out = (
+        [
+            store, store_name, sku, product, day.isoformat(), round(fc, 2),
+            None if lo is None else round(lo, 2), None if hi is None else round(hi, 2), model, run.data_source,
+        ]
+        for store, store_name, sku, product, day, fc, lo, hi, model in rows
+    )
+    return csv_response(f"shelfmind-forecast-run-{run.id}.csv", FORECAST_COLUMNS, out)

@@ -138,6 +138,7 @@ Methodology, models and accuracy definitions: [forecasting-methodology.md](forec
 | GET | `/runs/{id}/series` | Forecast per store × SKU. Query: `store`, `sku`, `category`, `model`, `search`, `sort` = `forecast`/`wape`/`sku`/`store`, `limit` (≤ 500), `offset` |
 | GET | `/runs/{id}/series/{series_id}` | Recorded history (`history_days`, default 56; null = no record), daily forecast with 80 % interval, every model's backtest scores |
 | GET | `/runs/{id}/totals` | Recorded and forecast units per day summed over the run's series (`history_days`, default 56) |
+| GET | `/runs/{id}/forecast.csv` | Download: one row per store × SKU × day with `forecast_units`, `lower_80`, `upper_80` (empty when the model has no interval), `model` and `data_source` |
 
 `POST /runs` body (all optional):
 
@@ -164,6 +165,8 @@ Formulas, statuses and flags: [inventory-methodology.md](inventory-methodology.m
 | GET | `/plans/{id}` | Plan detail: parameters, data provenance, status counts, totals, summaries `by_store` and `by_abc`, notes |
 | GET | `/plans/{id}/items` | Recommendation per store × SKU. Query: `status` (repeatable), `store`, `abc` (`A`/`B`/`C`), `search` (SKU or name), `sort` = `urgency`/`order_value`/`excess_value`/`days_of_cover`/`sku`, `limit` (≤ 500), `offset` |
 | GET | `/plans/{id}/items/{item_id}` | One item with every input (forecast, σ, lead time, snapshot, sales since snapshot) and result (safety stock, reorder point, order-up-to level, order quantity and value, days of cover, excess) |
+| GET | `/plans/{id}/items/{item_id}/what-if` | The same item recalculated with other inputs; **nothing is saved**. Query (each optional, default the plan's value): `service_level` 0.5–0.999, `lead_time_days` 0–180, `lead_time_std_days` 0–60, `review_period_days` 1–28. Uses the plan's forecast, backtest error, stock and on-order quantity. Returns `plan` and `what_if` (safety stock, reorder point, order-up-to, order quantity and value, days of cover, status) and the what-if `flags`; with no overrides both match the stored item |
+| GET | `/plans/{id}/orders.csv` | Download the order list: items with a recommended order, grouped by supplier, then store and SKU, with order quantity and value, stock, reorder point, order-up-to level, days of cover and `data_source` |
 
 `POST /plans` body (all optional):
 
@@ -190,6 +193,12 @@ or to this store code). Returns `plan_id`, `forecast_run_id`, `as_of`, `data_sou
 `purchase_units_after`, `same_region_share`), `by_route`, `transfers` (one row per SKU and store
 pair with receiver status, days of cover before and after, remaining supplier order and the donor's
 stock against its order-up-to level) and `notes`.
+
+`GET /api/v1/transfers/export.csv` — the same transfers (same query parameters) as a CSV download.
+
+**CSV downloads** are UTF-8 with a byte-order mark (so Excel shows non-English names correctly). A text
+cell that starts with `=`, `+`, `-` or `@` gets a leading `'` so spreadsheet programs never run it as a
+formula. Every file carries a `data_source` column.
 
 ## Overview — `/api/v1/overview`
 

@@ -3,6 +3,7 @@
  * Types mirror backend/app/forecasting/schemas.py.
  */
 import type { DataSource } from "./analytics";
+import { getApiBaseUrl } from "./api";
 import { apiGet, apiPost } from "./http";
 
 export interface ModelInfo {
@@ -171,4 +172,10 @@ export function fetchSeriesDetail(runId: number, seriesId: number, signal?: Abor
 
 export function createRun(body: ForecastRunRequest): Promise<ForecastRunDetail> {
   return apiPost(`${BASE}/runs`, body);
+}
+
+/** Direct download link for a run's daily forecast per store × SKU (public read endpoint). */
+export function forecastCsvUrl(runId: number): string | null {
+  const base = getApiBaseUrl();
+  return base === null ? null : `${base.replace(/\/+$/, "")}${BASE}/runs/${runId}/forecast.csv`;
 }

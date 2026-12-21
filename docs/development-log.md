@@ -5,6 +5,29 @@ Newest entries first. Status words: **Verified** (tested and checked), **Complet
 
 ---
 
+## 2026-12-21 — What-if, CSV downloads, alerts, search and a reorder calculator · Verified
+
+**API.** `GET /inventory/plans/{id}/items/{item}/what-if` recalculates one recommendation with another
+service level, lead time, lead-time spread or review period, from the plan's own forecast, backtest
+error and stock; nothing is saved. With no overrides it reproduces the stored item exactly (tested on
+every item). Three CSV downloads: the order list (`/inventory/plans/{id}/orders.csv`, grouped by
+supplier), the transfers (`/transfers/export.csv`) and the daily forecast with its 80 % interval
+(`/forecast/runs/{id}/forecast.csv`). Text cells that could run as spreadsheet formulas are escaped;
+every file has a `data_source` column.
+
+**Dashboard.** What-if sliders in each item's detail ("not saved", plan vs what-if vs change);
+download buttons on the Forecasting, Inventory and Transfers tabs; a bell with the items out of stock
+or below their reorder point, each opening its recommendation; Ctrl/Cmd + K search for products, tabs
+and downloads; links that open one item (`#inventory?plan=3&item=264`); notifications after a
+forecast run, plan or import; skeleton loading states, a short fade between tabs, a sticky sidebar on
+desktop. **Home page.** "When should you reorder?": the dashboard's safety-stock and reorder-point
+formula with example inputs and a live stock chart, labelled as example numbers.
+
+**Checks.** Backend tests: PostgreSQL **144 passed**, SQLite **143 passed, 1 skipped** (5 new); `npm run lint` (no errors),
+`tsc --noEmit` and `npm run build` pass. In the browser with the local API: deep link, sliders
+(lead time 5 → 16 days moves the reorder point 50.3 → 120.1 for the example item), bell, search,
+downloads (order list 118 rows = the plan's 118 items with an order), phone layout.
+
 ## 2026-12-21 — New look: scroll-story home page and restyled dashboard · Verified
 
 **Work.** New visual identity ("a shop after closing time"): night green-black surfaces, shelf-lamp

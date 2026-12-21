@@ -103,3 +103,29 @@ class InventoryPlanItemOut(BaseModel):
     excess_units: float
     excess_value: float | None
     inventory_value: float | None
+
+
+class PolicyFigures(BaseModel):
+    """The calculated part of a plan item, for comparing a what-if with the plan."""
+
+    service_level: float
+    lead_time_days: float
+    lead_time_std_days: float
+    review_period_days: int
+    avg_daily_forecast: float
+    error_std: float
+    safety_stock_lead_time: float
+    safety_stock: float
+    reorder_point: float
+    order_up_to: float
+    recommended_order_qty: int
+    recommended_order_value: float | None
+    days_of_cover: float | None
+    status: Status
+
+
+class WhatIfOut(BaseModel):
+    item_id: int
+    plan: PolicyFigures = Field(description="Figures stored in the plan")
+    what_if: PolicyFigures = Field(description="Figures recalculated with the requested inputs (not saved)")
+    flags: list[str]

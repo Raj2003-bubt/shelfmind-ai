@@ -85,6 +85,12 @@ def test_transfers_and_overview_endpoints(client):
     assert client.get("/api/v1/transfers", params={"store": "S9"}).json()["summary"]["transfers"] == 0
     assert client.get("/api/v1/transfers", params={"plan_id": 999}).status_code == 404
 
+    export = client.get("/api/v1/transfers/export.csv")
+    assert export.status_code == 200 and export.headers["content-type"].startswith("text/csv")
+    lines = export.content.decode("utf-8").lstrip("\ufeff").strip().splitlines()
+    assert lines[0].startswith("sku,product,from_store") and len(lines) == 1 + len(t["transfers"])
+    assert client.get("/api/v1/transfers/export.csv", params={"plan_id": 999}).status_code == 404
+
     o = client.get("/api/v1/overview").json()
     assert o["data"]["stores"] == 2 and o["forecast"]["series_count"] == 4
     assert o["inventory"]["id"] == plan["id"] and o["transfers"]["units"] == s["units"]

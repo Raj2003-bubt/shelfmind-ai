@@ -95,15 +95,93 @@ body {
   border-top: 0;
 }
 
+/* Solid surface for popovers and dialogs (backdrop blur does not stack inside the blurred header) */
+.popover {
+  background: rgb(10 26 20 / 0.97);
+  border: 1px solid rgb(228 238 233 / 0.09);
+  box-shadow:
+    0 24px 60px -12px rgb(0 0 0 / 0.7),
+    0 0 0 1px rgb(0 0 0 / 0.3);
+}
+
 .lamp-glow {
   box-shadow:
     0 0 0 1px rgb(242 181 68 / 0.35),
     0 10px 40px -8px rgb(242 181 68 / 0.45);
 }
 
-:focus-visible {
+/* Keyboard focus ring everywhere; a control whose container already shows focus can opt out. */
+:focus-visible:not([data-focus-ring="off"]) {
   outline: 2px solid var(--lamp);
   outline-offset: 3px;
+}
+
+/* Motion that answers a person's action: a tab opening, a dialog appearing. */
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tab-enter {
+  animation: tab-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Range sliders in the lamp colour */
+input[type="range"] {
+  accent-color: var(--lamp);
+  cursor: pointer;
+}
+
+/* Thin, quiet scrollbars inside panels */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(70 90 81 / 0.7) transparent;
+}
+
+/* Skeleton shimmer for loading states */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgb(26 43 37 / 0.7);
+  border-radius: 0.75rem;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(228 238 233 / 0.06), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

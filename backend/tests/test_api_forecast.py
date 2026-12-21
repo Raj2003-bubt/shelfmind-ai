@@ -105,6 +105,18 @@ def test_forecast_run_end_to_end(client):
     assert sum(p["units"] for p in tot["forecast"]) == pytest.approx(d["forecast_total_units"], abs=0.1)
     assert tot["history"][-1]["date"] == "2026-06-28" and tot["history"][-1]["units"] > 0
 
+    # CSV download: one row per series and day, adding up to the run total
+    csv_r = client.get(f"/api/v1/forecast/runs/{d['id']}/forecast.csv")
+    assert csv_r.status_code == 200 and csv_r.headers["content-type"].startswith("text/csv")
+    import csv as _csv
+    import io as _io
+
+    rows = list(_csv.DictReader(_io.StringIO(csv_r.content.decode("utf-8").lstrip("\ufeff"))))
+    assert len(rows) == 4 * 14 and rows[0]["store_code"] == "S1" and rows[0]["date"] == "2026-06-29"
+    assert sum(float(r["forecast_units"]) for r in rows) == pytest.approx(d["forecast_total_units"], abs=0.5)
+    assert {r["data_source"] for r in rows} == {"synthetic"}
+    assert client.get("/api/v1/forecast/runs/999/forecast.csv").status_code == 404
+
 
 def test_real_data_run_has_no_synthetic_note(client):
     seed(client, synthetic=False)

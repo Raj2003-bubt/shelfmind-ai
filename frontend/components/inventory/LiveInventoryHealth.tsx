@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { InventoryIcon, RefreshIcon } from "../Icons";
+import React, { useEffect, useRef, useState } from "react";
+import { DownloadIcon, InventoryIcon, RefreshIcon } from "../Icons";
 import type { DataSource, StoreOption } from "../../lib/analytics";
 import { type ForecastRun, type Page, listRuns } from "../../lib/forecast";
 import { actionError, apiGet } from "../../lib/http";
@@ -18,7 +18,11 @@ import {
   fetchPlan,
   listItems,
   listPlans,
+  ordersCsvUrl,
 } from "../../lib/inventory";
+import { WhatIfPanel } from "./WhatIfPanel";
+import { clearHashParams, hashParams } from "../../lib/nav";
+import { toast } from "../../lib/toast";
 import { DataSourceBadge, Kpi, Notice, Panel, SELECT_CLS, Segmented, StatusCard } from "../analytics/ui";
 import { fmtDate, fmtDec, fmtInt, fmtMoney, fmtShare } from "../analytics/format";
 
@@ -242,12 +246,18 @@ function Row({ label, value, note }: { label: React.ReactNode; value: string; no
 }
 
 /** One recommendation with the calculation written out using its own numbers. */
-function ItemDetailView({ item, onClose }: { item: PlanItem; onClose: () => void }) {
+function ItemDetailView({ planId, item, onClose }: { planId: number; item: PlanItem; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ref.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [item.id]);
   const L = item.lead_time_days;
   const P = L + item.review_period_days;
   const sigmaTerm = (days: number) =>
     `${fmtDec(item.z, 3)} × √(${fmtDec(days, 1)} × ${fmtDec(item.error_std, 2)}² + ${fmtDec(item.avg_daily_forecast, 2)}² × ${fmtDec(item.lead_time_std_days, 1)}²)`;
   return (
+    <div ref={ref} className="scroll-mt-24">
     <Panel
       title={`${item.sku} · ${item.product_name} — ${item.store_code} ${item.store_name}`}
       subtitle={`Class ${item.abc_class} · target service level ${fmtShare(item.service_level, 0)} · supplier ${
@@ -328,6 +338,7 @@ function ItemDetailView({ item, onClose }: { item: PlanItem; onClose: () => void
           <Row label="Excess above S" value={fmtDec(item.excess_units, 1)} note={`value ${fmtMoney(item.excess_value)}`} />
         </div>
       </div>
+      {item.status !== "no_snapshot" && <WhatIfPanel key={item.id} planId={planId} item={item} />}
       {item.flags.length > 0 && (
         <div className="space-y-1">
           <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Assumptions for this item</h4>
@@ -339,6 +350,7 @@ function ItemDetailView({ item, onClose }: { item: PlanItem; onClose: () => void
         </div>
       )}
     </Panel>
+    </div>
   );
 }
 
@@ -353,7 +365,8 @@ export function LiveInventoryHealth() {
   const [lists, setLists] = useState<
     Loaded<{ plans: Page<InventoryPlan>; runs: Page<ForecastRun>; stores: StoreOption[] }> | null
   >(null);
-  const [chosenPlanId, setChosenPlanId] = useState<number | null>(null);
+  // A link such as #inventory?plan=3&item=264 (from alerts or search) opens that item.
+  const [chosenPlanId, setChosenPlanId] = useState<number | null>(() => Number(hashParams().get("plan")) || null);
 
   // New plan
   const [chosenRunId, setChosenRunId] = useState<number | null>(null);
@@ -375,7 +388,18 @@ export function LiveInventoryHealth() {
   const [itemsPage, setItemsPage] = useState<Loaded<Page<PlanItem>> | null>(null);
 
   // Item detail
-  const [itemId, setItemId] = useState<number | null>(null);
+  const [itemId, setItemId] = useState<number | null>(() => Number(hashParams().get("item")) || null);
+  useEffect(() => {
+    const onHash = () => {
+      const p = hashParams();
+      const plan = Number(p.get("plan")) || null;
+      const item = Number(p.get("item")) || null;
+      if (plan !== null) setChosenPlanId(plan);
+      if (item !== null) setItemId(item);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const [detail, setDetail] = useState<Loaded<PlanItem> | null>(null);
 
   const listKey = String(listReload);
@@ -458,6 +482,11 @@ export function LiveInventoryHealth() {
     createPlan({ forecast_run_id: runId, review_period_days: review })
       .then((plan) => {
         setBuilding(false);
+        const urgent = plan.status_counts.stockout + plan.status_counts.below_reorder_point;
+        toast(
+          `Plan #${plan.id} built`,
+          `${fmtInt(plan.item_count)} store × product pairs checked · ${fmtInt(urgent)} need ordering now · ${fmtInt(plan.recommended_order_units)} units to order in total.`,
+        );
         selectPlan(plan.id);
         setListReload((n) => n + 1);
       })
@@ -572,6 +601,16 @@ export function LiveInventoryHealth() {
               ))}
             </select>
           </label>
+        )}
+        {planId !== null && ordersCsvUrl(planId) && (shown?.recommended_order_units ?? 0) > 0 && (
+          <a
+            href={ordersCsvUrl(planId)!}
+            download
+            className="inline-flex items-center gap-2 rounded-lg border border-lamp/40 px-3 py-2 text-xs font-semibold text-lamp-soft hover:bg-lamp/10"
+          >
+            <DownloadIcon className="h-3.5 w-3.5" />
+            Download order list (CSV)
+          </a>
         )}
       </div>
 
@@ -830,7 +869,16 @@ export function LiveInventoryHealth() {
 
           {itemId !== null && detailError && <StatusCard text={`Could not load item: ${detailError}`} tone="error" />}
           {itemId !== null && !detailData && !detailError && <StatusCard text="Loading item…" spinning />}
-          {itemId !== null && detailData && <ItemDetailView item={detailData} onClose={() => setItemId(null)} />}
+          {itemId !== null && planId !== null && detailData && (
+            <ItemDetailView
+              planId={planId}
+              item={detailData}
+              onClose={() => {
+                setItemId(null);
+                clearHashParams();
+              }}
+            />
+          )}
 
           <Panel title="How to read this plan">
             <ul className="list-disc pl-5 space-y-1 text-xs text-slate-400">

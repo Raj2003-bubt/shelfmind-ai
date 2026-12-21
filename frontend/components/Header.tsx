@@ -5,10 +5,13 @@ import { MenuIcon, RefreshIcon, ServerIcon } from "./Icons";
 import { TabKey } from "./Sidebar";
 import { getApiBaseUrl, isDemoMode } from "../lib/api";
 import { SignIn } from "./auth/SignIn";
+import { AlertsBell } from "./AlertsBell";
+import { CommandPalette } from "./CommandPalette";
 
 interface HeaderProps {
   currentTab: TabKey;
   onOpenMobile: () => void;
+  onSelectTab: (tab: TabKey) => void;
 }
 
 const tabTitles: Record<TabKey, { title: string; subtitle: string }> = {
@@ -52,7 +55,7 @@ const tabTitles: Record<TabKey, { title: string; subtitle: string }> = {
  */
 type BackendStatus = "demo" | "checking" | "connected" | "offline";
 
-export function Header({ currentTab, onOpenMobile }: HeaderProps) {
+export function Header({ currentTab, onOpenMobile, onSelectTab }: HeaderProps) {
   const apiBase = getApiBaseUrl();
 
   const [backendStatus, setBackendStatus] = useState<BackendStatus>(
@@ -179,6 +182,8 @@ export function Header({ currentTab, onOpenMobile }: HeaderProps) {
             </select>
           </div>
 
+          <CommandPalette onSelectTab={onSelectTab} />
+
           {/* Backend Status Pill */}
           <button
             type="button"
@@ -218,7 +223,8 @@ export function Header({ currentTab, onOpenMobile }: HeaderProps) {
             {backendStatus === "connected" && (
               <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                Live{backendProject ? ` (${backendProject})` : ""}
+                Live
+                {backendProject && <span className="hidden sm:inline">({backendProject})</span>}
               </span>
             )}
             {backendStatus === "offline" && (
@@ -236,6 +242,7 @@ export function Header({ currentTab, onOpenMobile }: HeaderProps) {
             </div>
           )}
 
+          {!isDemoMode() && <AlertsBell />}
           <SignIn />
         </div>
       </div>

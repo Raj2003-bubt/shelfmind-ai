@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AisleBackdrop } from "../components/landing/AisleBackdrop";
 import { LogoMark, Wordmark } from "../components/brand/Logo";
+import { ReorderMath } from "../components/landing/ReorderMath";
 
 export const metadata: Metadata = {
   title: "ShelfMind AI — Tomorrow's shelf, planned tonight",
@@ -68,7 +69,7 @@ export default function HomePage() {
     <div className="relative isolate">
       <AisleBackdrop />
 
-      <header className="fixed inset-x-0 top-0 z-30">
+      <header className="fixed inset-x-0 top-0 z-30 bg-gradient-to-b from-night via-night/80 to-transparent">
         <div
           aria-hidden="true"
           className="h-px origin-left bg-lamp/80"
@@ -168,6 +169,8 @@ export default function HomePage() {
           </div>
         </section>
       </main>
+
+      <ReorderMath />
 
       <section aria-labelledby="inside" className="relative bg-night px-5 py-24 sm:px-8">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_2fr]">

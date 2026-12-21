@@ -130,18 +130,24 @@ Dashboard is now available at **http://localhost:3000**
 
 ## Dashboard Structure
 
-A single page under `/`; the open tab is kept in the URL hash (`/#inventory`) so tabs can be linked.
+A single page under `/dashboard`; the open tab is kept in the URL hash (`/dashboard#inventory`) so tabs can be
+linked, and `#inventory?plan=3&item=264` opens one recommendation. The home page `/` tells one week in a shop
+over a 3D aisle and has a reorder-point calculator that uses the dashboard's formula with example numbers.
 
 | Tab | Section | With `NEXT_PUBLIC_API_URL` | Demo mode |
 |-----|---------|------|------|
 | Overview | Forecast, accuracy, items needing action, order value, stockout watchlist, five-step flow | **Live API** | Labelled illustration |
 | Sales Analytics | Trends, ABC/velocity/XYZ/trend per SKU, store and category shares, seasonality, promotions | **Live API** | Labelled illustration |
-| Demand Forecasting | Run forecasts, model leaderboard, totals, per-series forecasts with 80% intervals | **Live API** | Labelled illustration |
-| Inventory Health | Build plans; safety stock, reorder point, order quantity and the full calculation per item | **Live API** | Labelled illustration |
-| Stock Transfers | Surplus moved to stores out of stock or below reorder point, by route and item | **Live API** | Labelled illustration |
+| Demand Forecasting | Run forecasts, model leaderboard, totals, per-series forecasts with 80% intervals; forecast CSV download | **Live API** | Labelled illustration |
+| Inventory Health | Build plans; safety stock, reorder point, order quantity and the full calculation per item; what-if sliders (service level, lead time, review period, not saved); order list CSV download | **Live API** | Labelled illustration |
+| Stock Transfers | Surplus moved to stores out of stock or below reorder point, by route and item; CSV download | **Live API** | Labelled illustration |
 | Data Import | Upload CSV/XLSX, see row-level errors and import history | **Live API** | Needs the API |
 
 Every live view shows whether it was computed from synthetic, real or mixed data.
+
+Across the dashboard: **Ctrl/Cmd + K** searches products in the latest plan and jumps to any tab or download;
+the **bell** lists items out of stock or below their reorder point and opens each one; a notification confirms
+a finished forecast run, plan or import.
 
 ---
 
@@ -154,7 +160,7 @@ cd C:\Users\hp\Projects\shelfmind-ai\backend
 .\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
-Latest run (2026-12-21): PostgreSQL **134 passed**; SQLite **133 passed, 1 skipped**.
+Latest run (2026-12-21): PostgreSQL **144 passed**; SQLite **143 passed, 1 skipped**.
 
 Tests use `TEST_DATABASE_URL` from `backend/.env` (a PostgreSQL database whose name contains
 `test`; **every table there is dropped and recreated**). Without it they run on in-memory SQLite,
@@ -192,9 +198,13 @@ npm.cmd run build
 | `GET` | `/api/v1/forecast/models` | Available forecasting models | ✅ Live |
 | `POST` | `/api/v1/forecast/runs` | Train, backtest and forecast (store × SKU × day) | ✅ Live |
 | `GET` | `/api/v1/forecast/runs/*` | Run history, leaderboard, per-series forecasts with intervals, totals | ✅ Live |
+| `GET` | `/api/v1/forecast/runs/{id}/forecast.csv` | Daily forecast per store × SKU with the 80% interval, as CSV | ✅ Live |
 | `POST` | `/api/v1/inventory/plans` | Replenishment plan from a forecast run and the latest inventory | ✅ Live |
 | `GET` | `/api/v1/inventory/plans/*` | Plan history, summaries by store and ABC class, recommendation per store × SKU | ✅ Live |
+| `GET` | `/api/v1/inventory/plans/{id}/items/{item}/what-if` | Same item recalculated with another service level, lead time or review period (not saved) | ✅ Live |
+| `GET` | `/api/v1/inventory/plans/{id}/orders.csv` | Order list (items with an order), grouped by supplier, as CSV | ✅ Live |
 | `GET` | `/api/v1/transfers` | Stock transfers computed from an inventory plan | ✅ Live |
+| `GET` | `/api/v1/transfers/export.csv` | The same transfers as CSV | ✅ Live |
 | `GET` | `/api/v1/overview` | Everything the Overview tab needs in one call | ✅ Live |
 | `GET`/`POST` | `/api/v1/auth/config`, `/login`, `/me` | Sign-in and the current user | ✅ Live |
 

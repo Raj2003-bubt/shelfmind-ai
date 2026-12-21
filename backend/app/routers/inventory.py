@@ -8,13 +8,22 @@ order quantities per store x SKU. Methodology: docs/inventory-methodology.md.
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.auth.deps import require_role
+from app.csv_export import csv_response
 from app.db.session import get_db
 from app.inventory import service
-from app.inventory.schemas import InventoryPlanDetail, InventoryPlanItemOut, InventoryPlanOut, InventoryPlanRequest, Status
+from app.inventory.schemas import (
+    InventoryPlanDetail,
+    InventoryPlanItemOut,
+    InventoryPlanOut,
+    InventoryPlanRequest,
+    Status,
+    WhatIfOut,
+)
 from app.models import ForecastRun, InventoryPlan
 from app.schemas import Page
 
@@ -99,3 +108,56 @@ def get_plan_item(plan_id: int, item_id: int, db: DB) -> InventoryPlanItemOut:
     if item is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Item {item_id} is not part of plan {plan_id}")
     return item
+
+
+@router.get(
+    "/plans/{plan_id}/items/{item_id}/what-if",
+    response_model=WhatIfOut,
+    summary="Recalculate one recommendation with other service level, lead time or review period (not saved)",
+)
+def get_item_what_if(
+    plan_id: int,
+    item_id: int,
+    db: DB,
+    service_level: Annotated[float | None, Query(ge=0.5, le=0.999)] = None,
+    lead_time_days: Annotated[float | None, Query(ge=0, le=180)] = None,
+    lead_time_std_days: Annotated[float | None, Query(ge=0, le=60)] = None,
+    review_period_days: Annotated[int | None, Query(ge=1, le=28)] = None,
+) -> WhatIfOut:
+    result = service.what_if(
+        db,
+        _get_plan(db, plan_id),
+        item_id,
+        service_level=service_level,
+        lead_time_days=lead_time_days,
+        lead_time_std_days=lead_time_std_days,
+        review_period_days=review_period_days,
+    )
+    if result is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Item {item_id} is not part of plan {plan_id}")
+    return result
+
+
+ORDER_COLUMNS = [
+    "supplier", "store_code", "store_name", "sku", "product", "category", "status", "order_qty", "unit_cost",
+    "order_value", "on_hand", "on_order", "reorder_point", "order_up_to", "days_of_cover", "data_source",
+]
+
+
+@router.get(
+    "/plans/{plan_id}/orders.csv",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}}, "description": "Order list as CSV"}},
+    summary="Download the order list (items with a recommended order), grouped by supplier",
+)
+def download_orders(plan_id: int, db: DB) -> Response:
+    plan = _get_plan(db, plan_id)
+    rows = (
+        [
+            i.supplier_code, i.store_code, i.store_name, i.sku, i.product_name, i.category, i.status,
+            i.recommended_order_qty, i.unit_cost, i.recommended_order_value, i.on_hand, i.on_order,
+            round(i.reorder_point, 1), round(i.order_up_to, 1), i.days_of_cover, plan.data_source,
+        ]
+        for i in service.order_rows(db, plan)
+    )
+    return csv_response(f"shelfmind-orders-plan-{plan.id}-{plan.as_of.isoformat()}.csv", ORDER_COLUMNS, rows)
